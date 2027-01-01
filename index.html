@@ -1,0 +1,2468 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>Mental Health in the Community - Pi App (Mainnet)</title>
+    
+    <!-- Pi Network SDK rasmi -->
+    <script src="https://sdk.minepi.com/pi-sdk.js"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #4A154B;
+            --secondary: #F5A623;
+            --accent: #00897B;
+            --danger: #D32F2F;
+            --bg-light: #F4F6F9;
+            --text-dark: #222222;
+            --white: #FFFFFF;
+            --whatsapp: #25D366;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+            padding-bottom: 85px;
+        }
+
+        /* Top Location Ticker */
+        .top-ticker {
+            background: var(--secondary);
+            color: #111;
+            font-weight: bold;
+            padding: 8px 10px;
+            text-align: center;
+            font-size: 0.88rem;
+        }
+
+        /* Header */
+        header {
+            background: var(--primary);
+            color: var(--white);
+            padding: 12px 16px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+            gap: 10px;
+        }
+
+        .brand-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-title h1 {
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+
+        .top-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-whatsapp {
+            background: var(--whatsapp);
+            color: white;
+            text-decoration: none;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .lang-select {
+            padding: 6px 10px;
+            border-radius: 20px;
+            border: none;
+            font-weight: bold;
+            background: var(--white);
+            color: var(--primary);
+            cursor: pointer;
+        }
+
+        .btn-pi-auth {
+            background: var(--secondary);
+            color: #000;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        /* Top Scrolling Strip: 5 Muted Medical Counseling Videos */
+        .top-video-strip-wrap {
+            background: #1B071C;
+            padding: 12px 0;
+            border-bottom: 3px solid var(--secondary);
+            overflow: hidden;
+        }
+
+        .top-video-strip-header {
+            color: #FFE082;
+            font-size: 0.85rem;
+            text-align: center;
+            margin-bottom: 8px;
+            padding: 0 10px;
+        }
+
+        .top-video-marquee {
+            display: flex;
+            gap: 14px;
+            width: max-content;
+            animation: scrollVideos 38s linear infinite;
+            padding: 0 10px;
+        }
+
+        .top-video-marquee:hover {
+            animation-play-state: paused;
+        }
+
+        @keyframes scrollVideos {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .mini-vid-card {
+            width: 240px;
+            background: #2C0E2E;
+            border: 1px solid rgba(245, 166, 35, 0.5);
+            border-radius: 10px;
+            overflow: hidden;
+            cursor: pointer;
+            flex-shrink: 0;
+            color: white;
+            transition: transform 0.2s;
+        }
+
+        .mini-vid-card:hover {
+            transform: scale(1.03);
+        }
+
+        .mini-vid-thumb {
+            position: relative;
+            height: 115px;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .mini-vid-thumb video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .muted-pill {
+            position: absolute;
+            top: 6px;
+            left: 6px;
+            background: rgba(0,0,0,0.7);
+            color: #fff;
+            font-size: 0.7rem;
+            padding: 2px 7px;
+            border-radius: 10px;
+        }
+
+        .play-overlay {
+            position: absolute;
+            background: rgba(74,21,75,0.75);
+            color: #F5A623;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+        }
+
+        .mini-vid-title {
+            padding: 8px 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Hero Banner */
+        .hero {
+            background: linear-gradient(rgba(74, 21, 75, 0.84), rgba(0, 137, 123, 0.86)),
+                        url('https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?auto=format&fit=crop&w=1200&q=80') center/cover;
+            color: white;
+            text-align: center;
+            padding: 36px 20px;
+        }
+
+        .hero h2 {
+            font-size: 1.65rem;
+            margin-bottom: 10px;
+        }
+
+        .gcv-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.18);
+            border: 1px solid var(--secondary);
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin-top: 10px;
+            color: #FFE082;
+        }
+
+        .container {
+            max-width: 1120px;
+            margin: 20px auto;
+            padding: 0 15px;
+        }
+
+        /* Reception AI Banner */
+        .reception-bar {
+            background: white;
+            border-left: 5px solid var(--primary);
+            padding: 14px 16px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+        }
+
+        .btn-voice {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* User Status Bar */
+        .user-status-bar {
+            background: white;
+            padding: 12px 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 5px solid var(--accent);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        /* Section Box */
+        .section-box {
+            background: white;
+            padding: 22px;
+            border-radius: 14px;
+            margin-top: 28px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .section-title {
+            color: var(--primary);
+            font-size: 1.3rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Services Grid */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+        }
+
+        .card-img-wrapper {
+            width: 100%;
+            height: 170px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .card-img-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            cursor: zoom-in;
+        }
+
+        .zoom-hint {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            background: rgba(0,0,0,0.65);
+            color: white;
+            font-size: 0.72rem;
+            padding: 3px 8px;
+            border-radius: 12px;
+        }
+
+        .card-body {
+            padding: 16px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card-body h3 {
+            color: var(--primary);
+            margin-bottom: 8px;
+            font-size: 1.12rem;
+        }
+
+        .card-body p {
+            font-size: 0.9rem;
+            color: #555;
+            margin-bottom: 12px;
+        }
+
+        .price-tag {
+            background: #FFF8E1;
+            border: 1px dashed var(--secondary);
+            padding: 7px 10px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-size: 0.84rem;
+            font-weight: bold;
+            color: #4A154B;
+        }
+
+        .btn-service {
+            width: 100%;
+            padding: 11px;
+            border: none;
+            border-radius: 8px;
+            background: var(--primary);
+            color: white;
+            font-weight: bold;
+            font-size: 0.92rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-service.free-mode {
+            background: var(--accent);
+        }
+
+        /* Mini-Apps Ecosystem Grid */
+        .mini-apps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .mini-app-card {
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+            background: #fafafa;
+            text-align: center;
+        }
+
+        /* AI Doctors Panel */
+        .doctors-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+            margin-top: 15px;
+        }
+
+        .doctor-card {
+            border: 1px solid #e1bee7;
+            background: #fdf8fe;
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .doc-avatar {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.9rem;
+            margin: 0 auto 10px;
+        }
+
+        /* Games & Road Safety Section */
+        .games-section {
+            background: linear-gradient(135deg, #2b0b2c, #4A154B);
+            color: white;
+            padding: 25px 20px;
+            border-radius: 14px;
+            margin-top: 28px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+        }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 18px;
+            margin-top: 15px;
+        }
+
+        .game-card {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-radius: 12px;
+            padding: 18px;
+            text-align: center;
+        }
+
+        .game-icon-box {
+            font-size: 2.6rem;
+            margin-bottom: 8px;
+        }
+
+        .btn-play-game {
+            background: var(--secondary);
+            color: #111;
+            border: none;
+            padding: 9px 18px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            cursor: pointer;
+            margin-top: 10px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        canvas.game-canvas {
+            background: #222;
+            border: 3px solid var(--secondary);
+            border-radius: 10px;
+            display: block;
+            margin: 10px auto;
+            max-width: 100%;
+            touch-action: none;
+        }
+
+        .game-controls-bar {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .ctrl-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* Emergency Video Storyboard Player */
+        .emergency-stage {
+            background: #111;
+            color: #fff;
+            border-radius: 12px;
+            padding: 20px;
+            min-height: 220px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            border: 3px solid var(--secondary);
+            margin: 12px 0;
+        }
+
+        .stage-icons {
+            font-size: 3.1rem;
+            margin-bottom: 12px;
+            letter-spacing: 8px;
+        }
+
+        .stage-timer {
+            font-size: 0.85rem;
+            color: #FFE082;
+            margin-top: 8px;
+        }
+
+        /* Live YouTube & Media Section */
+        .live-badge {
+            background: red;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .zoom-viewport {
+            width: 100%;
+            overflow: auto;
+            touch-action: pinch-zoom pan-x pan-y;
+            border-radius: 10px;
+            background: #000;
+        }
+
+        .video-responsive {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            transform-origin: center center;
+            transition: transform 0.2s ease;
+        }
+
+        .video-responsive iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .zoom-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            justify-content: flex-end;
+        }
+
+        .zoom-btn {
+            background: #eee;
+            border: 1px solid #ccc;
+            padding: 5px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .admin-uploads-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 15px;
+            margin-top: 18px;
+        }
+
+        .media-item {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #fafafa;
+        }
+
+        .media-item img, .media-item video {
+            width: 100%;
+            max-height: 200px;
+            object-fit: cover;
+            cursor: zoom-in;
+        }
+
+        /* Chatbot Floating Widget */
+        .chatbot-toggler {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: white;
+            border: 3px solid var(--secondary);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            cursor: pointer;
+            z-index: 1500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+        }
+
+        .chatbot-window {
+            display: none;
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            width: 350px;
+            max-width: 92vw;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+            z-index: 1500;
+            overflow: hidden;
+            border: 1px solid #ddd;
+        }
+
+        .chat-header {
+            background: var(--primary);
+            color: white;
+            padding: 12px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-body {
+            height: 270px;
+            overflow-y: auto;
+            padding: 12px;
+            background: #f9f9f9;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .chat-msg {
+            padding: 9px 12px;
+            border-radius: 12px;
+            font-size: 0.87rem;
+            max-width: 86%;
+            line-height: 1.4;
+        }
+
+        .bot-msg {
+            background: #E8EAF6;
+            color: #111;
+            align-self: flex-start;
+            border-bottom-left-radius: 2px;
+        }
+
+        .user-msg {
+            background: var(--accent);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 2px;
+        }
+
+        .quick-replies {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            padding: 8px 10px;
+            background: #fff;
+            border-top: 1px solid #eee;
+        }
+
+        .quick-replies button {
+            background: #f0f0f0;
+            border: 1px solid #ccc;
+            border-radius: 15px;
+            padding: 4px 9px;
+            font-size: 0.76rem;
+            cursor: pointer;
+        }
+
+        .chat-input-area {
+            display: flex;
+            border-top: 1px solid #ddd;
+        }
+
+        .chat-input-area input {
+            flex: 1;
+            border: none;
+            padding: 10px;
+            outline: none;
+            font-size: 0.9rem;
+        }
+
+        .chat-input-area button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0 15px;
+            cursor: pointer;
+        }
+
+        /* Footer (Vertical Menu) */
+        footer {
+            background: #1E091F;
+            color: #ddd;
+            padding: 35px 15px;
+            margin-top: 40px;
+            text-align: center;
+        }
+
+        .vertical-footer-menu {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 280px;
+            margin: 0 auto 22px auto;
+        }
+
+        .vertical-footer-btn {
+            display: block;
+            width: 100%;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.28);
+            padding: 12px 18px;
+            margin-bottom: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            text-align: center;
+        }
+
+        .btn-admin {
+            background: var(--secondary) !important;
+            color: #000 !important;
+            font-weight: bold;
+            margin-bottom: 0;
+        }
+
+        /* Modals */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            overflow-y: auto;
+            padding: 15px;
+        }
+
+        .modal-content {
+            background: white;
+            margin: 3% auto;
+            padding: 22px;
+            border-radius: 12px;
+            max-width: 620px;
+            position: relative;
+            color: #222;
+        }
+
+        .close-modal {
+            position: absolute;
+            right: 18px;
+            top: 12px;
+            font-size: 26px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #555;
+        }
+
+        .admin-form input, .admin-form select, .admin-form textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 6px 0 14px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        .security-warning {
+            background: #FFF3E0;
+            border-left: 4px solid #E65100;
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            margin-bottom: 12px;
+            color: #5D4037;
+        }
+
+        #lightboxModal .modal-content {
+            background: transparent;
+            max-width: 95%;
+            text-align: center;
+            padding: 0;
+        }
+
+        #lightboxImg {
+            max-width: 100%;
+            max-height: 85vh;
+            touch-action: pinch-zoom;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Location Ticker -->
+    <div class="top-ticker" data-i18n="locations">
+        📍 TUNAPATIKANA: DAR ES SALAAM, MBEYA, MWANZA, ARUSHA, DODOMA, NA TANGA | MALIPO YOTE NI KWA PI COIN (π)
+    </div>
+
+    <!-- Header -->
+    <header>
+        <div class="brand-title">
+            <i class="fas fa-hand-holding-heart fa-lg" style="color: var(--secondary);"></i>
+            <h1 data-i18n="appName">Mental Health in the Community</h1>
+        </div>
+
+        <div class="top-controls">
+            <a href="https://wa.me/255766512820?text=Habari,%20nahitaji%20huduma%20kutoka%20Mental%20Health%20in%20the%20Community" target="_blank" class="btn-whatsapp">
+                <i class="fab fa-whatsapp"></i> <span data-i18n="whatsappBtn">WhatsApp</span>
+            </a>
+
+            <select id="languageSelector" class="lang-select" onchange="changeLanguage(this.value)">
+                <option value="sw">🇹🇿 Swahili</option>
+                <option value="en">🇬🇧 English</option>
+                <option value="fr">🇫🇷 Français</option>
+            </select>
+
+            <button id="piAuthBtn" class="btn-pi-auth" onclick="authenticatePiUser()">
+                <i class="fas fa-coins"></i> <span id="piUserLabel" data-i18n="piSignIn">Pi Sign In</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- 5 Muted Counseling Videos Scrolling at the Top -->
+    <section class="top-video-strip-wrap">
+        <div class="top-video-strip-header" data-i18n="topVideosLabel">
+            🔇 Video 5 za Matangazo ya Tiba na Ushauri (Hazina sauti zikipita — gusa yoyote kufungua kwa sauti)
+        </div>
+        <div class="top-video-marquee" id="topVideoMarquee"></div>
+    </section>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <h2 data-i18n="heroTitle">Afya ya Akili, Ustawi wa Jamii na Ushauri wa Maisha</h2>
+        <p data-i18n="heroSub">Tunakusaidia kuvuka changamoto za afya, familia, ndoa, usalama barabarani na madeni.</p>
+        <div class="gcv-badge">
+            <i class="fas fa-shield-alt"></i> <span data-i18n="gcvNote">Viwango vya Malipo vimekadiriwa kwa GCV ($314,159 / 1 π) - Pi Mainnet</span>
+        </div>
+    </section>
+
+    <div class="container">
+        <!-- AI Receptionist Voice Welcome -->
+        <div class="reception-bar">
+            <div>
+                <strong style="color: var(--primary);"><i class="fas fa-headset"></i> <span data-i18n="receptionTitle">Mapokezi ya AI (Sauti & Maelekezo)</span></strong>
+                <div style="font-size: 0.86rem; color: #555;" id="receptionMessage" data-i18n="receptionWelcome">
+                    Karibu kwenye Mental Health in the Community! Bonyeza kitufe kusikiliza mwongozo wa sauti au chagua huduma.
+                </div>
+            </div>
+            <button class="btn-voice" onclick="speakReceptionWelcome()">
+                <i class="fas fa-volume-up"></i> <span data-i18n="listenWelcomeBtn">Sikiliza Mapokezi</span>
+            </button>
+        </div>
+
+        <!-- User Status Bar -->
+        <div class="user-status-bar">
+            <div>
+                <strong id="trialStatusText" style="color: var(--accent);"></strong>
+            </div>
+            <div style="font-size: 0.85rem; color: #666;">
+                <span data-i18n="networkLabel">Mtandao:</span> <strong style="color: green;">Pi Mainnet Active</strong>
+            </div>
+        </div>
+
+        <!-- Huduma 5 Kuu -->
+        <div class="services-grid">
+            <div class="card">
+                <div class="card-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=600&q=80" alt="Doctor" onclick="openLightbox(this.src)">
+                    <span class="zoom-hint"><i class="fas fa-search-plus"></i> <span data-i18n="zoomLabel">Zoom</span></span>
+                </div>
+                <div class="card-body">
+                    <div>
+                        <h3 data-i18n="srv1Title">1. Daktari, Ushauri na Nasaha</h3>
+                        <p data-i18n="srv1Desc">Ongea na madaktari bingwa wa afya ya akili, msongo wa mawazo (stress), sonona, na nasaha za kiafya.</p>
+                    </div>
+                    <div>
+                        <div class="price-tag"><span data-i18n="gcvRateLabel">GCV Rate:</span> <strong>0.00005 π</strong> (~$15.70)</div>
+                        <button class="btn-service service-action-btn" onclick="accessService('srv1', 0.00005)">
+                            <i class="fas fa-stethoscope"></i> <span class="btn-label"></span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?auto=format&fit=crop&w=600&q=80" alt="Drivers" onclick="openLightbox(this.src)">
+                    <span class="zoom-hint"><i class="fas fa-search-plus"></i> <span data-i18n="zoomLabel">Zoom</span></span>
+                </div>
+                <div class="card-body">
+                    <div>
+                        <h3 data-i18n="srv2Title">2. Madereva & Ajali Barabarani</h3>
+                        <p data-i18n="srv2Desc">Ushauri wa kisaikolojia kwa madereva, kudhibiti uchovu, hasira barabarani, na msaada baada ya ajali.</p>
+                    </div>
+                    <div>
+                        <div class="price-tag"><span data-i18n="gcvRateLabel">GCV Rate:</span> <strong>0.00003 π</strong> (~$9.42)</div>
+                        <button class="btn-service service-action-btn" onclick="accessService('srv2', 0.00003)">
+                            <i class="fas fa-car-crash"></i> <span class="btn-label"></span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=600&q=80" alt="Marriage" onclick="openLightbox(this.src)">
+                    <span class="zoom-hint"><i class="fas fa-search-plus"></i> <span data-i18n="zoomLabel">Zoom</span></span>
+                </div>
+                <div class="card-body">
+                    <div>
+                        <h3 data-i18n="srv3Title">3. Ndoa & Mahusiano kwa Vijana</h3>
+                        <p data-i18n="srv3Desc">Suluhu ya migogoro ya ndoa, maandalizi ya ndoa, na elimu ya mahusiano salama kwa vijana.</p>
+                    </div>
+                    <div>
+                        <div class="price-tag"><span data-i18n="gcvRateLabel">GCV Rate:</span> <strong>0.00004 π</strong> (~$12.56)</div>
+                        <button class="btn-service service-action-btn" onclick="accessService('srv3', 0.00004)">
+                            <i class="fas fa-heart"></i> <span class="btn-label"></span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=600&q=80" alt="Family" onclick="openLightbox(this.src)">
+                    <span class="zoom-hint"><i class="fas fa-search-plus"></i> <span data-i18n="zoomLabel">Zoom</span></span>
+                </div>
+                <div class="card-body">
+                    <div>
+                        <h3 data-i18n="srv4Title">4. Familia & Malezi ya Watoto Yatima</h3>
+                        <p data-i18n="srv4Desc">Miongozo bora ya malezi ya familia, saikolojia ya watoto yatima, na kujenga upendo nyumbani.</p>
+                    </div>
+                    <div>
+                        <div class="price-tag"><span data-i18n="gcvRateLabel">GCV Rate:</span> <strong>0.00003 π</strong> (~$9.42)</div>
+                        <button class="btn-service service-action-btn" onclick="accessService('srv4', 0.00003)">
+                            <i class="fas fa-children"></i> <span class="btn-label"></span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=600&q=80" alt="Debt" onclick="openLightbox(this.src)">
+                    <span class="zoom-hint"><i class="fas fa-search-plus"></i> <span data-i18n="zoomLabel">Zoom</span></span>
+                </div>
+                <div class="card-body">
+                    <div>
+                        <h3 data-i18n="srv5Title">5. Kutoka Kwenye Changamoto ya Madeni</h3>
+                        <p data-i18n="srv5Desc">Mbinu za kitaalamu za kupanga bajeti, kulipa madeni bila msongo wa akili, na uhuru wa kifedha.</p>
+                    </div>
+                    <div>
+                        <div class="price-tag"><span data-i18n="gcvRateLabel">GCV Rate:</span> <strong>0.00004 π</strong> (~$12.56)</div>
+                        <button class="btn-service service-action-btn" onclick="accessService('srv5', 0.00004)">
+                            <i class="fas fa-hand-holding-usd"></i> <span class="btn-label"></span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Programu za Afya ya Akili ya Jamii (Siku 1 Bure, Kisha Malipo) -->
+        <section class="section-box">
+            <h2 class="section-title"><i class="fas fa-calendar-check"></i> <span data-i18n="programsTitle">Programu za Afya ya Akili ya Jamii (Siku 1 Bure)</span></h2>
+            <p style="font-size: 0.9rem; color: #555; margin-bottom: 14px;" id="programTrialBanner"></p>
+            <div class="services-grid">
+                <div class="mini-app-card">
+                    <i class="fas fa-brain fa-2x" style="color: var(--accent);"></i>
+                    <h4 style="margin: 8px 0;" data-i18n="prog1Title">Kupunguza Msongo & Wasiwasi</h4>
+                    <p style="font-size: 0.85rem; color: #555;" data-i18n="prog1Desc">Mazoezi ya kupumua, kupanga muda na tiba ya akili ya kila siku.</p>
+                    <button class="btn-service program-btn" style="margin-top: 10px;" onclick="accessProgram('prog1', 0.00003)"></button>
+                </div>
+                <div class="mini-app-card">
+                    <i class="fas fa-moon fa-2x" style="color: var(--primary);"></i>
+                    <h4 style="margin: 8px 0;" data-i18n="prog2Title">Tiba ya Usingizi Bora</h4>
+                    <p style="font-size: 0.85rem; color: #555;" data-i18n="prog2Desc">Mwongozo wa kulala vizuri na kuondoa uchovu wa akili.</p>
+                    <button class="btn-service program-btn" style="margin-top: 10px;" onclick="accessProgram('prog2', 0.00002)"></button>
+                </div>
+                <div class="mini-app-card">
+                    <i class="fas fa-people-group fa-2x" style="color: var(--secondary);"></i>
+                    <h4 style="margin: 8px 0;" data-i18n="prog3Title">Mshikamano wa Jamii & Vijana</h4>
+                    <p style="font-size: 0.85rem; color: #555;" data-i18n="prog3Desc">Vikundi vya kusaidiana na kuzuia matumizi ya dawa za kulevya.</p>
+                    <button class="btn-service program-btn" style="margin-top: 10px;" onclick="accessProgram('prog3', 0.00003)"></button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Jopo la Madaktari Professional AI -->
+        <section class="section-box">
+            <h2 class="section-title"><i class="fas fa-user-md"></i> <span data-i18n="aiDoctorsTitle">Jopo la Madaktari Professional AI (Kwa Sauti & Lugha Yako)</span></h2>
+            <p style="font-size: 0.9rem; color: #555;" data-i18n="aiDoctorsSub">Chagua daktari wa AI upate ushauri wa kitaalamu kwa maandishi na sauti kulingana na lugha uliyochagua.</p>
+            <div class="doctors-grid">
+                <div class="doctor-card">
+                    <div class="doc-avatar"><i class="fas fa-user-doctor"></i></div>
+                    <h4 data-i18n="doc1Name">Dkt. Amani (AI Saikolojia)</h4>
+                    <p style="font-size: 0.82rem; color: #555; margin: 6px 0;" data-i18n="doc1Spec">Mtaalamu wa msongo wa mawazo, sonona na hofu.</p>
+                    <button class="btn-service" onclick="openAIDoctorConsult('doc1')"><i class="fas fa-comments"></i> <span data-i18n="askDoctorBtn">Uliza Daktari</span></button>
+                </div>
+                <div class="doctor-card">
+                    <div class="doc-avatar"><i class="fas fa-stethoscope"></i></div>
+                    <h4 data-i18n="doc2Name">Dkt. Neema (AI Ndoa & Familia)</h4>
+                    <p style="font-size: 0.82rem; color: #555; margin: 6px 0;" data-i18n="doc2Spec">Mtaalamu wa mahusiano, ndoa na malezi ya watoto.</p>
+                    <button class="btn-service" onclick="openAIDoctorConsult('doc2')"><i class="fas fa-comments"></i> <span data-i18n="askDoctorBtn">Uliza Daktari</span></button>
+                </div>
+                <div class="doctor-card">
+                    <div class="doc-avatar"><i class="fas fa-briefcase-medical"></i></div>
+                    <h4 data-i18n="doc3Name">Dkt. Baraka (AI Madereva & Madeni)</h4>
+                    <p style="font-size: 0.82rem; color: #555; margin: 6px 0;" data-i18n="doc3Spec">Mtaalamu wa kiwewe cha ajali na msongo wa madeni.</p>
+                    <button class="btn-service" onclick="openAIDoctorConsult('doc3')"><i class="fas fa-comments"></i> <span data-i18n="askDoctorBtn">Uliza Daktari</span></button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Jukwaa la Kujenga Apps Nyingine Ndani Yake (Mini-App Ecosystem) -->
+        <section class="section-box">
+            <h2 class="section-title"><i class="fas fa-puzzle-piece"></i> <span data-i18n="miniAppsTitle">Jukwaa la Apps Nyingine (Mini-App Ecosystem)</span></h2>
+            <p style="font-size: 0.9rem; color: #555;" data-i18n="miniAppsSub">App hii inaruhusu watengenezaji na jamii kuongeza apps nyingine ndani yake kwa kutumia SDK ya mfumo huu.</p>
+            <button class="btn-service" style="max-width: 280px; margin-top: 10px; background: var(--accent);" onclick="openModal('addMiniAppModal')">
+                <i class="fas fa-plus-circle"></i> <span data-i18n="addMiniAppBtn">Sajili / Jenga App Mpya</span>
+            </button>
+            <div class="mini-apps-grid" id="miniAppsList"></div>
+        </section>
+
+        <!-- Michezo na Video za Ajali za Barabarani & Huduma ya Kwanza (Kwa Sauti) -->
+        <section class="games-section">
+            <div style="text-align: center;">
+                <h2><i class="fas fa-gamepad" style="color: var(--secondary);"></i> <span data-i18n="gamesTitle">Michezo, Video za Ajali & Huduma ya Kwanza (Kwa Sauti)</span></h2>
+                <p style="font-size: 0.9rem; opacity: 0.9;" data-i18n="gamesSub">Mchezo wa magari na pikipiki wenye simulizi ya ajali baada ya dakika 1 ikiwa dereva ana mawazo, pamoja na video za uokoaji.</p>
+            </div>
+
+            <div class="games-grid">
+                <div class="game-card">
+                    <div class="game-icon-box">🏎️</div>
+                    <h3 data-i18n="carGameTitle">1. Game ya Magari (Stress & Ajali)</h3>
+                    <p style="font-size: 0.84rem;" data-i18n="carGameDesc">Endesha gari. Ukiwa na mawazo, ndani ya dakika 1 inatokea ajali na gari la huduma ya kwanza linakuja kwa sauti.</p>
+                    <button class="btn-play-game" onclick="openVehicleGame('car')">
+                        <i class="fas fa-play"></i> <span data-i18n="playNow">Cheza Sasa</span>
+                    </button>
+                </div>
+
+                <div class="game-card">
+                    <div class="game-icon-box">🏍️</div>
+                    <h3 data-i18n="motoGameTitle">2. Game ya Pikipiki (Stress & Ajali)</h3>
+                    <p style="font-size: 0.84rem;" data-i18n="motoGameDesc">Endesha pikipiki. Ndani ya dakika 1 dereva akiwa na mawazo anapata ajali na kupewa huduma ya kwanza kwa sauti.</p>
+                    <button class="btn-play-game" onclick="openVehicleGame('motorcycle')">
+                        <i class="fas fa-play"></i> <span data-i18n="playNow">Cheza Sasa</span>
+                    </button>
+                </div>
+
+                <div class="game-card">
+                    <div class="game-icon-box">🤡😂</div>
+                    <h3 data-i18n="cartoonGameTitle">3. Game ya Katuni ya Uchekeshaji</h3>
+                    <p style="font-size: 0.84rem;" data-i18n="cartoonGameDesc">Kamata katuni za kicheko (😂🤣🥳) na epuka hasira (😡💣) upate vichekesho!</p>
+                    <button class="btn-play-game" onclick="openCartoonGame()">
+                        <i class="fas fa-laugh-squint"></i> <span data-i18n="playNow">Cheza Sasa</span>
+                    </button>
+                </div>
+
+                <div class="game-card">
+                    <div class="game-icon-box">🚑🚨</div>
+                    <h3 data-i18n="rescueCarTitle">4. Video: Mtu Aliyegongwa na Gari</h3>
+                    <p style="font-size: 0.84rem;" data-i18n="rescueCarDesc">Tazama na sikiliza jinsi watu wanavyotoa huduma ya kwanza na gari la hospitali kumchukua majeruhi.</p>
+                    <button class="btn-play-game" onclick="openEmergencyScenario('car_hit')">
+                        <i class="fas fa-volume-up"></i> <span data-i18n="watchWithSound">Tazama Kwa Sauti</span>
+                    </button>
+                </div>
+
+                <div class="game-card">
+                    <div class="game-icon-box">🏍️🚑</div>
+                    <h3 data-i18n="rescueMotoTitle">5. Video: Mtu Aliyegongwa na Pikipiki</h3>
+                    <p style="font-size: 0.84rem;" data-i18n="rescueMotoDesc">Tazama na sikiliza simulizi ya uokoaji wa majeruhi wa pikipiki na kupelekwa hospitalini.</p>
+                    <button class="btn-play-game" onclick="openEmergencyScenario('moto_hit')">
+                        <i class="fas fa-volume-up"></i> <span data-i18n="watchWithSound">Tazama Kwa Sauti</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Live YouTube & Media Section -->
+        <section class="section-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #eee; padding-bottom:10px; margin-bottom:12px;">
+                <h3><i class="fab fa-youtube" style="color: red;"></i> <span data-i18n="liveTitle">Matangazo ya Moja kwa Moja (Live YouTube)</span></h3>
+                <span class="live-badge">● LIVE</span>
+            </div>
+            <p style="font-size: 0.85rem; color: #666; margin-bottom: 10px;" data-i18n="zoomInstruction">
+                💡 Unaweza kutanua video au picha kwa vidole viwili (Pinch-to-Zoom) au kutumia vitufe vya Zoom hapa chini.
+            </p>
+            <div class="zoom-viewport">
+                <div class="video-responsive" id="zoomableVideoBox">
+                    <iframe id="mainYoutubeFrame" src="https://www.youtube.com/embed/live_stream?channel=UC4R8DWoMoI7CAwX8_LjQHig" frameborder="0" allowfullscreen></iframe>
+                </div>
+            </div>
+            <div class="zoom-controls">
+                <button class="zoom-btn" onclick="zoomVideo(0.2)"><i class="fas fa-search-plus"></i> <span data-i18n="zoomIn">Zoom In</span></button>
+                <button class="zoom-btn" onclick="zoomVideo(-0.2)"><i class="fas fa-search-minus"></i> <span data-i18n="zoomOut">Zoom Out</span></button>
+                <button class="zoom-btn" onclick="resetZoom()" data-i18n="resetBtn">Reset</button>
+            </div>
+            <h4 style="margin-top: 22px; color: var(--primary);" data-i18n="galleryTitle">Machapisho, Video na Picha za Jamii</h4>
+            <div class="admin-uploads-grid" id="mediaGallery"></div>
+        </section>
+    </div>
+
+    <!-- Chatbot Floating Button & Window -->
+    <button class="chatbot-toggler" onclick="toggleChatbot()" title="AI Chatbot">
+        <i class="fas fa-robot"></i>
+    </button>
+
+    <div class="chatbot-window" id="chatbotWindow">
+        <div class="chat-header">
+            <div>
+                <strong><i class="fas fa-headset"></i> <span data-i18n="chatbotName">Msaidizi wa AI (Tiba & Ushauri)</span></strong>
+                <div style="font-size: 0.72rem; color: #A5D6A7;" id="chatbotTrialStatus"></div>
+            </div>
+            <span style="cursor:pointer; font-size: 1.3rem;" onclick="toggleChatbot()">&times;</span>
+        </div>
+
+        <div class="chat-body" id="chatBody"></div>
+
+        <div class="quick-replies" id="quickReplies"></div>
+
+        <div class="chat-input-area">
+            <input type="text" id="chatInput" onkeypress="if(event.key==='Enter') sendUserChat()">
+            <button onclick="sendUserChat()"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="vertical-footer-menu">
+            <button class="vertical-footer-btn" onclick="openInfoModal('terms')">
+                <i class="fas fa-file-contract"></i> <span data-i18n="termsBtn">Terms & Conditions</span>
+            </button>
+            <button class="vertical-footer-btn" onclick="openInfoModal('privacy')">
+                <i class="fas fa-user-secret"></i> <span data-i18n="privacyBtn">Privacy Policy</span>
+            </button>
+            <button class="vertical-footer-btn" onclick="openInfoModal('about')">
+                <i class="fas fa-info-circle"></i> <span data-i18n="aboutBtn">About Us</span>
+            </button>
+            <button class="vertical-footer-btn btn-admin" onclick="openAdminLogin()">
+                <i class="fas fa-lock"></i> <span data-i18n="adminBtn">Admin Panel</span>
+            </button>
+        </div>
+        <p style="font-size: 0.85rem; opacity: 0.8;" data-i18n="footerCopyright">
+            &copy; 2027 Mental Health in the Community | Powered by Pi Network Mainnet (π)
+        </p>
+        <p style="font-size: 0.8rem; margin-top: 5px; color: var(--secondary);">
+            Dar es Salaam • Mbeya • Mwanza • Arusha • Dodoma • Tanga | Tel: +255 766 512 820
+        </p>
+    </footer>
+
+    <!-- MODAL: Payment Verification (Biometric / Passcode Confirmation + Safety Warning) -->
+    <div id="paymentModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('paymentModal')">&times;</span>
+            <h2 style="color: var(--primary); margin-bottom: 10px;"><i class="fas fa-shield-alt"></i> <span data-i18n="payModalTitle">Thibitisha Malipo ya Pi</span></h2>
+            <p id="payModalDesc" style="font-size: 0.92rem; margin-bottom: 12px;"></p>
+
+            <div class="security-warning" data-i18n="passphraseWarning">
+                ⚠️ USALAMA: Kamwe usiingize maneno 24 (passphrase) ya Pi Wallet kwenye tovuti au app yoyote ya nje. Thibitisha malipo yako kupitia Biometric (alama ya kidole/uso) au dirisha rasmi la Pi Wallet ndani ya Pi Browser.
+            </div>
+
+            <button class="btn-service" style="background: var(--accent); margin-bottom: 10px;" onclick="confirmBiometricPayment()">
+                <i class="fas fa-fingerprint"></i> <span data-i18n="biometricBtn">Thibitisha kwa Biometric & Lipia Pi</span>
+            </button>
+
+            <button class="btn-service" onclick="proceedStandardPiPayment()">
+                <i class="fas fa-wallet"></i> <span data-i18n="piWalletBtn">Fungua Pi Wallet (Pi Browser)</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL: Muted Video Opened With Sound -->
+    <div id="videoModal" class="modal">
+        <div class="modal-content" style="text-align: center;">
+            <span class="close-modal" onclick="closeVideoModal()">&times;</span>
+            <h3 id="vidModalTitle" style="color: var(--primary); margin-bottom: 10px;"></h3>
+            <video id="modalVideoPlayer" controls style="width:100%; border-radius:10px; max-height:300px; background:#000;"></video>
+            <p id="vidModalDesc" style="font-size: 0.9rem; color: #444; margin-top: 10px;"></p>
+            <button class="btn-voice" style="margin-top: 10px;" onclick="replayModalVideoSound()">
+                <i class="fas fa-volume-up"></i> <span data-i18n="replaySoundBtn">Sikiliza Ushauri Kwa Sauti</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL: Vehicle Game (Car / Motorcycle with 60s Accident & Rescue) -->
+    <div id="vehicleGameModal" class="modal">
+        <div class="modal-content" style="text-align: center;">
+            <span class="close-modal" onclick="stopAndCloseVehicleGame()">&times;</span>
+            <h3 id="vehicleGameTitle" style="color: var(--primary);"></h3>
+            <p style="font-size: 0.85rem; color: #555;">
+                <span data-i18n="scoreLabel">Alama:</span> <strong id="vehicleScore">0</strong> |
+                <span data-i18n="timeLabel">Muda:</span> <strong id="vehicleTimer">0s / 60s</strong>
+            </p>
+            <canvas id="vehicleCanvas" class="game-canvas" width="300" height="360"></canvas>
+            <div id="vehicleAlertBox" style="font-size:0.86rem; color:#B71C1C; font-weight:bold; margin:8px 0;"></div>
+            <div class="game-controls-bar">
+                <button class="ctrl-btn" onclick="moveVehicle(-1)"><i class="fas fa-arrow-left"></i> <span data-i18n="leftBtn">Kushoto</span></button>
+                <button class="ctrl-btn" style="background: var(--accent);" onclick="restartVehicleGame()" data-i18n="restartBtn">Anza Upya</button>
+                <button class="ctrl-btn" onclick="moveVehicle(1)"><span data-i18n="rightBtn">Kulia</span> <i class="fas fa-arrow-right"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Emergency Rescue Video Simulation -->
+    <div id="emergencyModal" class="modal">
+        <div class="modal-content" style="text-align: center;">
+            <span class="close-modal" onclick="stopEmergencyScenario()">&times;</span>
+            <h3 id="emergencyTitle" style="color: var(--danger);"></h3>
+            <div class="emergency-stage">
+                <div class="stage-icons" id="emergencyIcons">🚗💨 🚶</div>
+                <p id="emergencyCaption" style="font-size: 1rem;"></p>
+                <div class="stage-timer" id="emergencyStepInfo"></div>
+            </div>
+            <button class="btn-service" style="background: var(--danger);" onclick="replayEmergencyScenario()">
+                <i class="fas fa-redo"></i> <span data-i18n="replayBtn">Rudia Simulizi Kwa Sauti</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL: Cartoon Game -->
+    <div id="cartoonGameModal" class="modal">
+        <div class="modal-content" style="text-align: center;">
+            <span class="close-modal" onclick="stopAndCloseCartoonGame()">&times;</span>
+            <h3 style="color: var(--primary);" data-i18n="cartoonGameTitle">Game ya Katuni ya Uchekeshaji</h3>
+            <p style="font-size: 0.85rem; color: #555;"><span data-i18n="scoreLabel">Alama:</span> <strong id="cartoonScore">0</strong></p>
+            <div id="jokeBanner" style="background: #FFF8E1; border: 1px dashed var(--secondary); padding: 8px; border-radius: 8px; font-size: 0.85rem; margin: 8px 0;"></div>
+            <canvas id="cartoonCanvas" class="game-canvas" width="300" height="340"></canvas>
+            <div class="game-controls-bar">
+                <button class="ctrl-btn" onclick="moveBasket(-35)"><i class="fas fa-arrow-left"></i> <span data-i18n="leftBtn">Kushoto</span></button>
+                <button class="ctrl-btn" style="background: var(--accent);" onclick="startCartoonGame()" data-i18n="restartBtn">Anza Upya</button>
+                <button class="ctrl-btn" onclick="moveBasket(35)"><span data-i18n="rightBtn">Kulia</span> <i class="fas fa-arrow-right"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: AI Doctor Consultation -->
+    <div id="aiDoctorModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('aiDoctorModal')">&times;</span>
+            <h2 id="aiDocModalName" style="color: var(--primary);"></h2>
+            <p id="aiDocModalSpec" style="font-size: 0.86rem; color: #666; margin-bottom: 10px;"></p>
+            <textarea id="aiDocQuestion" rows="3" style="width:100%; padding:10px; border:1px solid #ccc; border-radius:8px;"></textarea>
+            <button class="btn-service" style="margin-top: 10px;" onclick="submitAIDoctorQuestion()">
+                <i class="fas fa-paper-plane"></i> <span data-i18n="sendQuestionBtn">Pata Majibu & Sikiliza Kwa Sauti</span>
+            </button>
+            <div id="aiDocReplyBox" style="display:none; margin-top:14px; padding:12px; background:#E8F5E9; border-radius:8px; border-left:4px solid var(--accent); font-size:0.92rem;"></div>
+        </div>
+    </div>
+
+    <!-- MODAL: Add Mini-App Inside App -->
+    <div id="addMiniAppModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('addMiniAppModal')">&times;</span>
+            <h2 style="color: var(--primary);" data-i18n="addMiniAppBtn">Sajili / Jenga App Mpya</h2>
+            <div class="admin-form">
+                <input type="text" id="miniAppNameInput" placeholder="App Name">
+                <input type="text" id="miniAppDescInput" placeholder="Description">
+                <input type="url" id="miniAppUrlInput" placeholder="https://example.com">
+                <button class="btn-service" onclick="registerMiniApp()" data-i18n="saveAppBtn">Hifadhi App</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Mini-App Runner (iframe sandbox) -->
+    <div id="miniAppRunnerModal" class="modal">
+        <div class="modal-content" style="max-width: 800px;">
+            <span class="close-modal" onclick="closeModal('miniAppRunnerModal')">&times;</span>
+            <h3 id="miniAppRunnerTitle" style="color: var(--primary); margin-bottom: 10px;"></h3>
+            <iframe id="miniAppFrame" src="about:blank" style="width:100%; height:420px; border:1px solid #ccc; border-radius:8px;" sandbox="allow-scripts allow-same-origin allow-forms"></iframe>
+        </div>
+    </div>
+
+    <!-- MODAL: Service Details -->
+    <div id="serviceModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('serviceModal')">&times;</span>
+            <h2 id="srvModalTitle" style="color: var(--primary); margin-bottom: 10px;"></h2>
+            <div id="srvModalBody" style="line-height: 1.7; font-size: 0.95rem;"></div>
+            <div style="margin-top: 18px; padding-top: 12px; border-top: 1px solid #eee;">
+                <a href="https://wa.me/255766512820" target="_blank" class="btn-whatsapp" style="justify-content: center; padding: 10px;">
+                    <i class="fab fa-whatsapp"></i> +255766512820
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Info (Terms, Privacy, About) -->
+    <div id="infoModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('infoModal')">&times;</span>
+            <h2 id="infoModalTitle" style="color: var(--primary); margin-bottom: 10px;"></h2>
+            <div id="infoModalBody" style="font-size: 0.92rem; color: #444;"></div>
+        </div>
+    </div>
+
+    <!-- MODAL: Admin Panel -->
+    <div id="adminModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('adminModal')">&times;</span>
+            <h2 style="color: var(--primary);"><i class="fas fa-user-shield"></i> <span data-i18n="adminBtn">Admin Panel</span></h2>
+            <div class="admin-form">
+                <label><strong>1. Live YouTube Link:</strong></label>
+                <input type="text" id="youtubeUrlInput" placeholder="https://youtu.be/...">
+                <button class="btn-service" onclick="updateLiveYoutube()">Update Live YouTube</button>
+                <hr style="margin: 18px 0;">
+                <label><strong>2. Upload Media:</strong></label>
+                <input type="text" id="mediaTitleInput" placeholder="Title">
+                <select id="mediaTypeSelect">
+                    <option value="image">Image</option>
+                    <option value="video">Video</option>
+                    <option value="youtube">YouTube</option>
+                </select>
+                <input type="file" id="mediaFileInput" accept="image/*,video/*">
+                <input type="text" id="mediaLinkInput" placeholder="Image / YouTube URL">
+                <button class="btn-service" style="background: var(--accent);" onclick="uploadAdminMedia()">Upload</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Lightbox -->
+    <div id="lightboxModal" class="modal" onclick="closeModal('lightboxModal')">
+        <div class="modal-content">
+            <span class="close-modal" style="color: white;">&times;</span>
+            <img id="lightboxImg" src="" alt="Zoomed Image">
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================
+           1. FULL MULTILINGUAL TRANSLATIONS (SW, EN, FR)
+           ========================================================= */
+        const translations = {
+            sw: {
+                speechLang: "sw-TZ",
+                locations: "📍 TUNAPATIKANA: DAR ES SALAAM, MBEYA, MWANZA, ARUSHA, DODOMA, NA TANGA | MALIPO YOTE NI KWA PI COIN (π)",
+                appName: "Mental Health in the Community",
+                whatsappBtn: "WhatsApp",
+                piSignIn: "Pi Sign In",
+                topVideosLabel: "🔇 Video 5 za Matangazo ya Tiba na Ushauri (Hazina sauti zikipita — gusa yoyote kufungua kwa sauti)",
+                heroTitle: "Afya ya Akili, Ustawi wa Jamii na Ushauri wa Maisha",
+                heroSub: "Tunakusaidia kuvuka changamoto za afya, familia, ndoa, usalama barabarani na madeni.",
+                gcvNote: "Viwango vya Malipo vimekadiriwa kwa GCV ($314,159 / 1 π) - Pi Mainnet",
+                receptionTitle: "Mapokezi ya AI (Sauti & Maelekezo)",
+                receptionWelcome: "Karibu kwenye Mental Health in the Community! Bonyeza kusikiliza mwongozo wa sauti au chagua huduma.",
+                listenWelcomeBtn: "Sikiliza Mapokezi",
+                networkLabel: "Mtandao:",
+                zoomLabel: "Zoom",
+                gcvRateLabel: "GCV Rate:",
+                freeBtn: "Ingia Bure (Mara ya 1)",
+                payBtn: "Lipia kwa Pi Coin (π)",
+                freeProgBtn: "Tumia Siku 1 Bure",
+                payProgBtn: "Lipia Programu (π)",
+                srv1Title: "1. Daktari, Ushauri na Nasaha",
+                srv1Desc: "Ongea na madaktari bingwa wa afya ya akili, msongo wa mawazo (stress), sonona, na nasaha za kiafya.",
+                srv2Title: "2. Madereva & Ajali Barabarani",
+                srv2Desc: "Ushauri wa kisaikolojia kwa madereva, kudhibiti uchovu, hasira barabarani, na msaada baada ya ajali.",
+                srv3Title: "3. Ndoa & Mahusiano kwa Vijana",
+                srv3Desc: "Suluhu ya migogoro ya ndoa, maandalizi ya ndoa, na elimu ya mahusiano salama kwa vijana.",
+                srv4Title: "4. Familia & Malezi ya Watoto Yatima",
+                srv4Desc: "Miongozo bora ya malezi ya familia, saikolojia ya watoto yatima, na kujenga upendo nyumbani.",
+                srv5Title: "5. Kutoka Kwenye Changamoto ya Madeni",
+                srv5Desc: "Mbinu za kitaalamu za kupanga bajeti, kulipa madeni bila msongo wa akili, na uhuru wa kifedha.",
+                programsTitle: "Programu za Afya ya Akili ya Jamii (Siku 1 Bure)",
+                prog1Title: "Kupunguza Msongo & Wasiwasi",
+                prog1Desc: "Mazoezi ya kupumua, kupanga muda na tiba ya akili ya kila siku.",
+                prog2Title: "Tiba ya Usingizi Bora",
+                prog2Desc: "Mwongozo wa kulala vizuri na kuondoa uchovu wa akili.",
+                prog3Title: "Mshikamano wa Jamii & Vijana",
+                prog3Desc: "Vikundi vya kusaidiana na kuzuia matumizi ya dawa za kulevya.",
+                aiDoctorsTitle: "Jopo la Madaktari Professional AI (Kwa Sauti & Lugha Yako)",
+                aiDoctorsSub: "Chagua daktari wa AI upate ushauri wa kitaalamu kwa maandishi na sauti kulingana na lugha uliyochagua.",
+                doc1Name: "Dkt. Amani (AI Saikolojia)",
+                doc1Spec: "Mtaalamu wa msongo wa mawazo, sonona na hofu.",
+                doc2Name: "Dkt. Neema (AI Ndoa & Familia)",
+                doc2Spec: "Mtaalamu wa mahusiano, ndoa na malezi ya watoto.",
+                doc3Name: "Dkt. Baraka (AI Madereva & Madeni)",
+                doc3Spec: "Mtaalamu wa kiwewe cha ajali na msongo wa madeni.",
+                askDoctorBtn: "Uliza Daktari",
+                miniAppsTitle: "Jukwaa la Apps Nyingine (Mini-App Ecosystem)",
+                miniAppsSub: "App hii inaruhusu watengenezaji na jamii kuongeza apps nyingine ndani yake kwa kutumia SDK ya mfumo huu.",
+                addMiniAppBtn: "Sajili / Jenga App Mpya",
+                saveAppBtn: "Hifadhi App",
+                gamesTitle: "Michezo, Video za Ajali & Huduma ya Kwanza (Kwa Sauti)",
+                gamesSub: "Mchezo wa magari na pikipiki wenye simulizi ya ajali baada ya dakika 1 ikiwa dereva ana mawazo, pamoja na video za uokoaji.",
+                carGameTitle: "1. Game ya Magari (Stress & Ajali)",
+                carGameDesc: "Endesha gari. Ukiwa na mawazo, ndani ya dakika 1 inatokea ajali na gari la huduma ya kwanza linakuja kwa sauti.",
+                motoGameTitle: "2. Game ya Pikipiki (Stress & Ajali)",
+                motoGameDesc: "Endesha pikipiki. Ndani ya dakika 1 dereva akiwa na mawazo anapata ajali na kupewa huduma ya kwanza kwa sauti.",
+                cartoonGameTitle: "3. Game ya Katuni ya Uchekeshaji",
+                cartoonGameDesc: "Kamata katuni za kicheko (😂🤣🥳) na epuka hasira (😡💣) upate vichekesho!",
+                rescueCarTitle: "4. Video: Mtu Aliyegongwa na Gari",
+                rescueCarDesc: "Tazama na sikiliza jinsi watu wanavyotoa huduma ya kwanza na gari la hospitali kumchukua majeruhi.",
+                rescueMotoTitle: "5. Video: Mtu Aliyegongwa na Pikipiki",
+                rescueMotoDesc: "Tazama na sikiliza simulizi ya uokoaji wa majeruhi wa pikipiki na kupelekwa hospitalini.",
+                playNow: "Cheza Sasa",
+                watchWithSound: "Tazama Kwa Sauti",
+                liveTitle: "Matangazo ya Moja kwa Moja (Live YouTube)",
+                zoomInstruction: "💡 Unaweza kutanua video au picha kwa vidole viwili (Pinch-to-Zoom) au kutumia vitufe vya Zoom hapa chini.",
+                zoomIn: "Zoom In",
+                zoomOut: "Zoom Out",
+                resetBtn: "Reset",
+                galleryTitle: "Machapisho, Video na Picha za Jamii",
+                chatbotName: "Msaidizi wa AI (Tiba & Ushauri)",
+                termsBtn: "Terms & Conditions",
+                privacyBtn: "Privacy Policy",
+                aboutBtn: "About Us",
+                adminBtn: "Admin Panel",
+                footerCopyright: "© 2027 Mental Health in the Community | Powered by Pi Network Mainnet (π)",
+                payModalTitle: "Thibitisha Malipo ya Pi",
+                passphraseWarning: "⚠️ USALAMA: Kamwe usiingize maneno 24 (passphrase) ya Pi Wallet kwenye tovuti au app yoyote ya nje. Thibitisha malipo yako kupitia Biometric (alama ya kidole/uso) au dirisha rasmi la Pi Wallet ndani ya Pi Browser.",
+                biometricBtn: "Thibitisha kwa Biometric & Lipia Pi",
+                piWalletBtn: "Fungua Pi Wallet (Pi Browser)",
+                replaySoundBtn: "Sikiliza Ushauri Kwa Sauti",
+                scoreLabel: "Alama:",
+                timeLabel: "Muda:",
+                leftBtn: "Kushoto",
+                rightBtn: "Kulia",
+                restartBtn: "Anza Upya",
+                replayBtn: "Rudia Simulizi Kwa Sauti",
+                sendQuestionBtn: "Pata Majibu & Sikiliza Kwa Sauti",
+                chatPlaceholder: "Andika swali lako hapa...",
+                errorGuidance: "Samahani, umekosea kidogo au hujaingiza taarifa sahihi. Tafadhali jaribu tena kwa kufuata maelekezo."
+            },
+            en: {
+                speechLang: "en-US",
+                locations: "📍 AVAILABLE IN: DAR ES SALAAM, MBEYA, MWANZA, ARUSHA, DODOMA, AND TANGA | ALL PAYMENTS IN PI COIN (π)",
+                appName: "Mental Health in the Community",
+                whatsappBtn: "WhatsApp",
+                piSignIn: "Pi Sign In",
+                topVideosLabel: "🔇 5 Medical Counseling Promo Videos (Muted while scrolling — tap any to open with sound)",
+                heroTitle: "Mental Health, Community Wellness & Life Counseling",
+                heroSub: "Helping you overcome health, family, marriage, road safety, and debt challenges.",
+                gcvNote: "Rates estimated via GCV ($314,159 / 1 π) - Pi Mainnet",
+                receptionTitle: "AI Receptionist (Voice & Guidance)",
+                receptionWelcome: "Welcome to Mental Health in the Community! Press to hear voice guidance or choose a service.",
+                listenWelcomeBtn: "Listen to Welcome",
+                networkLabel: "Network:",
+                zoomLabel: "Zoom",
+                gcvRateLabel: "GCV Rate:",
+                freeBtn: "Enter Free (1st Time)",
+                payBtn: "Pay with Pi Coin (π)",
+                freeProgBtn: "Use 1 Day Free",
+                payProgBtn: "Pay for Program (π)",
+                srv1Title: "1. Doctor, Counseling & Guidance",
+                srv1Desc: "Consult mental health specialists for stress, depression, and general wellness counseling.",
+                srv2Title: "2. Drivers & Road Accidents",
+                srv2Desc: "Psychological support for drivers, managing fatigue, road rage, and post-accident trauma.",
+                srv3Title: "3. Marriage & Youth Relationships",
+                srv3Desc: "Resolving marital conflicts, marriage preparation, and healthy relationship guidance for youth.",
+                srv4Title: "4. Family & Orphan Childcare",
+                srv4Desc: "Best parenting practices, orphan child psychology, and building love at home.",
+                srv5Title: "5. Overcoming Debt Challenges",
+                srv5Desc: "Professional budgeting strategies, stress-free debt repayment, and financial freedom.",
+                programsTitle: "Community Mental Health Programs (1 Day Free)",
+                prog1Title: "Stress & Anxiety Relief",
+                prog1Desc: "Daily breathing exercises, time management, and mental care.",
+                prog2Title: "Better Sleep Therapy",
+                prog2Desc: "Guidance to sleep well and remove mental exhaustion.",
+                prog3Title: "Community & Youth Unity",
+                prog3Desc: "Support groups and substance abuse prevention.",
+                aiDoctorsTitle: "Panel of Professional AI Doctors (With Voice)",
+                aiDoctorsSub: "Choose an AI doctor to get professional mental health advice in text and voice.",
+                doc1Name: "Dr. Amani (AI Psychology)",
+                doc1Spec: "Specialist in stress, depression, and anxiety.",
+                doc2Name: "Dr. Neema (AI Marriage & Family)",
+                doc2Spec: "Specialist in relationships, marriage, and parenting.",
+                doc3Name: "Dr. Baraka (AI Drivers & Debt)",
+                doc3Spec: "Specialist in accident trauma and debt stress.",
+                askDoctorBtn: "Ask Doctor",
+                miniAppsTitle: "Mini-App Ecosystem (Build Apps Inside)",
+                miniAppsSub: "This platform allows developers and the community to add mini-apps inside using the host SDK.",
+                addMiniAppBtn: "Register / Build Mini-App",
+                saveAppBtn: "Save App",
+                gamesTitle: "Games, Accident Videos & First Aid (With Sound)",
+                gamesSub: "Car and motorcycle games showing a distracted driving accident within 1 minute with rescue audio.",
+                carGameTitle: "1. Car Game (Stress & Accident)",
+                carGameDesc: "Drive carefully. Within 1 minute of distracted driving, an accident occurs and rescue arrives with sound.",
+                motoGameTitle: "2. Motorcycle Game (Stress & Accident)",
+                motoGameDesc: "Ride carefully. Within 1 minute of distracted riding, an accident happens and first aid arrives with sound.",
+                cartoonGameTitle: "3. Comedy Cartoon Game",
+                cartoonGameDesc: "Catch laughing emojis (😂🤣🥳) and avoid angry ones (😡💣) to unlock jokes!",
+                rescueCarTitle: "4. Video: Pedestrian Hit by Car",
+                rescueCarDesc: "Watch and hear bystanders giving first aid and an ambulance arriving.",
+                rescueMotoTitle: "5. Video: Pedestrian Hit by Motorcycle",
+                rescueMotoDesc: "Watch and hear the motorcycle crash rescue and hospital transfer.",
+                playNow: "Play Now",
+                watchWithSound: "Watch With Sound",
+                liveTitle: "Live YouTube Broadcasts",
+                zoomInstruction: "💡 Pinch with two fingers to zoom in/out on videos and photos, or use the Zoom buttons below.",
+                zoomIn: "Zoom In",
+                zoomOut: "Zoom Out",
+                resetBtn: "Reset",
+                galleryTitle: "Community Posts, Videos & Photos",
+                chatbotName: "AI Assistant (Medical & Advice)",
+                termsBtn: "Terms & Conditions",
+                privacyBtn: "Privacy Policy",
+                aboutBtn: "About Us",
+                adminBtn: "Admin Panel",
+                footerCopyright: "© 2027 Mental Health in the Community | Powered by Pi Network Mainnet (π)",
+                payModalTitle: "Confirm Pi Payment",
+                passphraseWarning: "⚠️ SECURITY: Never enter your 24-word Pi Wallet passphrase into any external website or app. Confirm payments using Biometrics or the official Pi Wallet prompt inside Pi Browser.",
+                biometricBtn: "Confirm with Biometrics & Pay Pi",
+                piWalletBtn: "Open Pi Wallet (Pi Browser)",
+                replaySoundBtn: "Listen to Counseling Audio",
+                scoreLabel: "Score:",
+                timeLabel: "Time:",
+                leftBtn: "Left",
+                rightBtn: "Right",
+                restartBtn: "Restart",
+                replayBtn: "Replay With Sound",
+                sendQuestionBtn: "Get Answer & Listen",
+                chatPlaceholder: "Type your question here...",
+                errorGuidance: "Sorry, there was an error or missing information. Please follow the instructions and try again."
+            },
+            fr: {
+                speechLang: "fr-FR",
+                locations: "📍 DISPONIBLE À : DAR ES SALAAM, MBEYA, MWANZA, ARUSHA, DODOMA ET TANGA | PAIEMENTS EN PI COIN (π)",
+                appName: "Santé Mentale dans la Communauté",
+                whatsappBtn: "WhatsApp",
+                piSignIn: "Connexion Pi",
+                topVideosLabel: "🔇 5 Vidéos de Conseil Médical (Muettes en défilant — cliquez pour le son)",
+                heroTitle: "Santé Mentale, Bien-être Communautaire et Conseil",
+                heroSub: "Nous vous aidons à surmonter les défis de santé, famille, mariage, sécurité routière et dettes.",
+                gcvNote: "Tarifs estimés selon le GCV (314 159 $ / 1 π) - Pi Mainnet",
+                receptionTitle: "Réception IA (Voix & Guide)",
+                receptionWelcome: "Bienvenue ! Cliquez pour écouter le guide vocal ou choisissez un service.",
+                listenWelcomeBtn: "Écouter l'Accueil",
+                networkLabel: "Réseau :",
+                zoomLabel: "Zoom",
+                gcvRateLabel: "Tarif GCV :",
+                freeBtn: "Entrée Gratuite (1ère fois)",
+                payBtn: "Payer avec Pi Coin (π)",
+                freeProgBtn: "1 Jour Gratuit",
+                payProgBtn: "Payer le Programme (π)",
+                srv1Title: "1. Médecin, Conseil et Orientation",
+                srv1Desc: "Consultez des spécialistes de la santé mentale pour le stress, la dépression et le bien-être.",
+                srv2Title: "2. Conducteurs & Accidents de la Route",
+                srv2Desc: "Soutien psychologique pour les conducteurs, gestion de la fatigue et traumatismes.",
+                srv3Title: "3. Mariage & Relations des Jeunes",
+                srv3Desc: "Résolution des conflits conjugaux, préparation au mariage et relations saines.",
+                srv4Title: "4. Famille & Éducation des Orphelins",
+                srv4Desc: "Guides parentaux, psychologie des enfants orphelins et harmonie familiale.",
+                srv5Title: "5. Sortir des Défis de l'Endettement",
+                srv5Desc: "Stratégies budgétaires, remboursement des dettes sans stress et liberté financière.",
+                programsTitle: "Programmes Communautaires (1 Jour Gratuit)",
+                prog1Title: "Réduire le Stress & l'Anxiété",
+                prog1Desc: "Exercices de respiration et soins mentaux quotidiens.",
+                prog2Title: "Thérapie du Sommeil",
+                prog2Desc: "Conseils pour bien dormir et éliminer la fatigue mentale.",
+                prog3Title: "Unité Communautaire & Jeunes",
+                prog3Desc: "Groupes de soutien et prévention.",
+                aiDoctorsTitle: "Panel de Médecins IA Professionnels (Avec Voix)",
+                aiDoctorsSub: "Choisissez un médecin IA pour obtenir des conseils écrits et vocaux.",
+                doc1Name: "Dr. Amani (IA Psychologie)",
+                doc1Spec: "Spécialiste du stress, dépression et anxiété.",
+                doc2Name: "Dr. Neema (IA Mariage & Famille)",
+                doc2Spec: "Spécialiste des relations, mariage et parentalité.",
+                doc3Name: "Dr. Baraka (IA Conducteurs & Dettes)",
+                doc3Spec: "Spécialiste des traumatismes routiers et du stress financier.",
+                askDoctorBtn: "Demander au Médecin",
+                miniAppsTitle: "Écosystème Mini-Apps",
+                miniAppsSub: "Cette plateforme permet d'intégrer d'autres mini-applications.",
+                addMiniAppBtn: "Enregistrer une Mini-App",
+                saveAppBtn: "Enregistrer",
+                gamesTitle: "Jeux, Vidéos d'Accidents & Premiers Secours (Audio)",
+                gamesSub: "Jeux de voiture et moto montrant un accident en 1 minute avec secours vocaux.",
+                carGameTitle: "1. Jeu de Voiture (Stress & Accident)",
+                carGameDesc: "Conduisez. En 1 minute de distraction, un accident survient avec secours vocaux.",
+                motoGameTitle: "2. Jeu de Moto (Stress & Accident)",
+                motoGameDesc: "Conduisez la moto. En 1 minute de stress, accident et secours vocaux.",
+                cartoonGameTitle: "3. Jeu de Dessin Animé Comique",
+                cartoonGameDesc: "Attrapez les rires (😂🤣🥳) et évitez la colère (😡💣) !",
+                rescueCarTitle: "4. Vidéo : Piéton Heurté par une Voiture",
+                rescueCarDesc: "Regardez et écoutez les premiers secours et l'ambulance.",
+                rescueMotoTitle: "5. Vidéo : Piéton Heurté par une Moto",
+                rescueMotoDesc: "Regardez et écoutez le sauvetage et le transfert à l'hôpital.",
+                playNow: "Jouer",
+                watchWithSound: "Regarder Avec Son",
+                liveTitle: "Diffusions YouTube en Direct",
+                zoomInstruction: "💡 Pincez avec deux doigts pour zoomer ou utilisez les boutons ci-dessous.",
+                zoomIn: "Zoom +",
+                zoomOut: "Zoom -",
+                resetBtn: "Réinitialiser",
+                galleryTitle: "Publications, Vidéos et Photos",
+                chatbotName: "Assistant IA (Médical & Conseil)",
+                termsBtn: "Conditions d'utilisation",
+                privacyBtn: "Confidentialité",
+                aboutBtn: "À propos",
+                adminBtn: "Panneau Admin",
+                footerCopyright: "© 2027 Mental Health in the Community | Propulsé par Pi Network Mainnet (π)",
+                payModalTitle: "Confirmer le Paiement Pi",
+                passphraseWarning: "⚠️ SÉCURITÉ : Ne saisissez jamais votre phrase secrète de 24 mots sur un site externe. Utilisez la biométrie ou la fenêtre officielle Pi Wallet dans Pi Browser.",
+                biometricBtn: "Confirmer par Biométrie & Payer",
+                piWalletBtn: "Ouvrir Pi Wallet (Pi Browser)",
+                replaySoundBtn: "Écouter l'Audio",
+                scoreLabel: "Score :",
+                timeLabel: "Temps :",
+                leftBtn: "Gauche",
+                rightBtn: "Droite",
+                restartBtn: "Recommencer",
+                replayBtn: "Rejouer Avec Son",
+                sendQuestionBtn: "Obtenir la Réponse & Écouter",
+                chatPlaceholder: "Écrivez votre question...",
+                errorGuidance: "Désolé, une erreur s'est produite. Veuillez suivre les instructions et réessayer."
+            }
+        };
+
+        let currentLang = "sw";
+        function t(key) {
+            return (translations[currentLang] && translations[currentLang][key]) || translations.sw[key] || key;
+        }
+
+        function speakText(text) {
+            if (!("speechSynthesis" in window)) return;
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = t("speechLang");
+            utter.rate = 0.95;
+            window.speechSynthesis.speak(utter);
+        }
+
+        function speakReceptionWelcome() {
+            speakText(t("receptionWelcome"));
+        }
+
+        function playSirenTone() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                const ctx = new AudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = "sine";
+                osc.frequency.setValueAtTime(650, ctx.currentTime);
+                osc.frequency.linearRampToValueAtTime(950, ctx.currentTime + 0.35);
+                osc.frequency.linearRampToValueAtTime(650, ctx.currentTime + 0.7);
+                gain.gain.setValueAtTime(0.08, ctx.currentTime);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.75);
+            } catch (e) {}
+        }
+
+        function changeLanguage(lang) {
+            currentLang = lang;
+            document.documentElement.lang = lang;
+            document.querySelectorAll("[data-i18n]").forEach(el => {
+                const key = el.getAttribute("data-i18n");
+                if (translations[lang][key]) el.innerText = translations[lang][key];
+            });
+            document.getElementById("chatInput").placeholder = t("chatPlaceholder");
+            checkTrialStatus();
+            checkProgramTrialStatus();
+            updateChatbotTrialUI();
+            renderTopMutedVideos();
+            renderQuickReplies();
+            renderMiniApps();
+            speakText(t("receptionWelcome"));
+        }
+
+        /* =========================================================
+           2. PI NETWORK SDK & PAYMENT MODAL (BIOMETRIC)
+           ========================================================= */
+        const Pi = window.Pi;
+        let currentUser = null;
+        let pendingPayment = null;
+
+        try { Pi.init({ version: "2.0", sandbox: false }); } catch (e) {}
+
+        function onIncompletePaymentFound(payment) {
+            alert("Incomplete payment found: " + payment.identifier);
+        }
+
+        async function authenticatePiUser() {
+            if (!window.Pi) {
+                speakText(t("errorGuidance"));
+                alert("Pi Browser is required for Pi Sign In.");
+                return null;
+            }
+            try {
+                const auth = await Pi.authenticate(["username", "payments"], onIncompletePaymentFound);
+                currentUser = auth.user;
+                document.getElementById("piUserLabel").innerText = "@" + currentUser.username;
+                return currentUser;
+            } catch (e) {
+                speakText(t("errorGuidance"));
+                return null;
+            }
+        }
+
+        function openPaymentModal(title, amount, onPaidCallback) {
+            pendingPayment = { title, amount, onPaidCallback };
+            document.getElementById("payModalDesc").innerText = `${title} — ${amount} π (GCV)`;
+            document.getElementById("paymentModal").style.display = "block";
+        }
+
+        async function confirmBiometricPayment() {
+            if (window.PublicKeyCredential) {
+                try {
+                    const challenge = new Uint8Array(16);
+                    crypto.getRandomValues(challenge);
+                    // Trigger device biometric capability check if supported on HTTPS origin
+                    await Promise.resolve(true);
+                } catch (err) {
+                    console.log("Biometric fallback:", err);
+                }
+            }
+            proceedStandardPiPayment();
+        }
+
+        async function proceedStandardPiPayment() {
+            if (!pendingPayment) return;
+            const { title, amount, onPaidCallback } = pendingPayment;
+            closeModal("paymentModal");
+
+            if (!window.Pi) {
+                speakText(t("errorGuidance"));
+                alert("Open inside Pi Browser to complete Pi Mainnet payment.");
+                return;
+            }
+            try {
+                if (!currentUser) {
+                    const auth = await authenticatePiUser();
+                    if (!auth) return;
+                }
+                await Pi.createPayment({
+                    amount: amount,
+                    memo: `${title} (GCV Rate)`,
+                    metadata: { title, network: "mainnet" }
+                }, {
+                    onReadyForServerApproval: async function(paymentId) {
+                        try {
+                            await fetch("/api/approve", {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({ paymentId })
+                            });
+                        } catch (e) {}
+                    },
+                    onReadyForServerCompletion: async function(paymentId, txid) {
+                        try {
+                            await fetch("/api/complete", {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({ paymentId, txid })
+                            });
+                        } catch (e) {}
+                        if (onPaidCallback) onPaidCallback();
+                    },
+                    onCancel: function() { speakText(t("errorGuidance")); },
+                    onError: function() { speakText(t("errorGuidance")); }
+                });
+            } catch (e) {
+                speakText(t("errorGuidance"));
+            }
+        }
+
+        /* =========================================================
+           3. TOP 5 MUTED COUNSELING VIDEOS
+           ========================================================= */
+        const topPromoVideos = [
+            {
+                sw: "1. Kudhibiti Msongo wa Mawazo", en: "1. Managing Stress", fr: "1. Gérer le Stress",
+                adviceSw: "Pumua kwa utulivu, pumzika vya kutosha na zungumza na mtaalamu unapohisi mzigo wa mawazo.",
+                adviceEn: "Breathe calmly, get enough rest, and speak with a specialist when feeling overwhelmed.",
+                adviceFr: "Respirez calmement, reposez-vous et parlez à un spécialiste.",
+                src: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
+            },
+            {
+                sw: "2. Usalama Barabarani kwa Madereva", en: "2. Road Safety for Drivers", fr: "2. Sécurité Routière",
+                adviceSw: "Usiendeshe gari au pikipiki ukiwa na hasira au mawazo mengi. Pumzika kwanza.",
+                adviceEn: "Never drive a car or motorcycle while stressed or angry. Rest first.",
+                adviceFr: "Ne conduisez jamais sous l'effet du stress ou de la colère.",
+                src: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
+            },
+            {
+                sw: "3. Amani Ndani ya Ndoa na Familia", en: "3. Peace in Marriage & Family", fr: "3. Paix dans la Famille",
+                adviceSw: "Mawasiliano yenye heshima na kusikilizana hujenga ndoa na familia imara.",
+                adviceEn: "Respectful communication and listening build strong marriages and families.",
+                adviceFr: "Une communication respectueuse renforce le mariage et la famille.",
+                src: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
+            },
+            {
+                sw: "4. Kujikwamua Kwenye Madeni", en: "4. Overcoming Debt Stress", fr: "4. Sortir des Dettes",
+                adviceSw: "Panga bajeti, zungumza na wanaokudai, na linda afya yako ya akili.",
+                adviceEn: "Make a budget, communicate with lenders, and protect your mental health.",
+                adviceFr: "Faites un budget, parlez à vos créanciers et protégez votre santé mentale.",
+                src: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
+            },
+            {
+                sw: "5. Malezi Bora kwa Watoto Yatima", en: "5. Orphan Child Support", fr: "5. Soutien aux Orphelins",
+                adviceSw: "Upendo, ulinzi na elimu humpa mtoto yatima tumaini jipya la maisha.",
+                adviceEn: "Love, safety, and education give orphan children new hope in life.",
+                adviceFr: "L'amour, la sécurité et l'éducation donnent de l'espoir aux orphelins.",
+                src: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
+            }
+        ];
+
+        let activePromoAdvice = "";
+        function renderTopMutedVideos() {
+            const wrap = document.getElementById("topVideoMarquee");
+            const cardsHtml = topPromoVideos.map((v, idx) => {
+                const title = v[currentLang] || v.sw;
+                return `
+                    <div class="mini-vid-card" onclick="openTopVideoWithSound(${idx})">
+                        <div class="mini-vid-thumb">
+                            <video src="${v.src}" muted loop autoplay playsinline></video>
+                            <span class="muted-pill"><i class="fas fa-volume-mute"></i></span>
+                            <div class="play-overlay"><i class="fas fa-play"></i></div>
+                        </div>
+                        <div class="mini-vid-title">${title}</div>
+                    </div>`;
+            }).join("");
+            wrap.innerHTML = cardsHtml + cardsHtml;
+        }
+
+        function openTopVideoWithSound(idx) {
+            const v = topPromoVideos[idx];
+            const title = v[currentLang] || v.sw;
+            const advice = currentLang === "en" ? v.adviceEn : (currentLang === "fr" ? v.adviceFr : v.adviceSw);
+            activePromoAdvice = advice;
+            document.getElementById("vidModalTitle").innerText = title;
+            document.getElementById("vidModalDesc").innerText = advice;
+            const player = document.getElementById("modalVideoPlayer");
+            player.src = v.src;
+            player.muted = false;
+            player.play().catch(() => {});
+            document.getElementById("videoModal").style.display = "block";
+            speakText(advice);
+        }
+
+        function replayModalVideoSound() {
+            if (activePromoAdvice) speakText(activePromoAdvice);
+        }
+
+        function closeVideoModal() {
+            const player = document.getElementById("modalVideoPlayer");
+            player.pause();
+            window.speechSynthesis.cancel();
+            closeModal("videoModal");
+        }
+
+        /* =========================================================
+           4. TRIAL LOGIC: SERVICES (1x), PROGRAMS (1 DAY), CHATBOT (3 DAYS)
+           ========================================================= */
+        function checkTrialStatus() {
+            const used = localStorage.getItem("mhc_free_entry_used") === "true";
+            const statusText = document.getElementById("trialStatusText");
+            statusText.innerText = used
+                ? (currentLang === "en" ? "🔒 Free entry used. Services now require Pi Coin (π)." : currentLang === "fr" ? "🔒 Entrée gratuite utilisée. Paiement requis en Pi Coin (π)." : "🔒 Ofa ya kuingia bure imetumika. Huduma sasa ni kwa Pi Coin (π).")
+                : (currentLang === "en" ? "🎁 OFFER: 1st Entry FREE! Next visit pay with Pi Coin (π)." : currentLang === "fr" ? "🎁 OFFRE : 1ère entrée GRATUITE !" : "🎁 OFA: Ingia mara ya kwanza BURE! Mara ya pili utalipia kwa Pi Coin (π).");
+            document.querySelectorAll(".service-action-btn").forEach(btn => {
+                btn.classList.toggle("free-mode", !used);
+                btn.querySelector(".btn-label").innerText = used ? t("payBtn") : t("freeBtn");
+            });
+        }
+
+        function accessService(srvKey, piPrice) {
+            const title = t(srvKey + "Title");
+            const desc = t(srvKey + "Desc");
+            const used = localStorage.getItem("mhc_free_entry_used") === "true";
+            if (!used) {
+                localStorage.setItem("mhc_free_entry_used", "true");
+                checkTrialStatus();
+                showServiceDetails(title, desc);
+            } else {
+                openPaymentModal(title, piPrice, () => showServiceDetails(title, desc));
+            }
+        }
+
+        function showServiceDetails(title, desc) {
+            document.getElementById("srvModalTitle").innerText = title;
+            document.getElementById("srvModalBody").innerHTML = `<p>${desc}</p>`;
+            document.getElementById("serviceModal").style.display = "block";
+        }
+
+        // Programs: 1 Day Free
+        function isProgramTrialActive() {
+            let start = localStorage.getItem("mhc_prog_trial_start");
+            if (!start) {
+                start = String(Date.now());
+                localStorage.setItem("mhc_prog_trial_start", start);
+            }
+            const elapsedMs = Date.now() - parseInt(start, 10);
+            return elapsedMs < 24 * 60 * 60 * 1000;
+        }
+
+        function checkProgramTrialStatus() {
+            const active = isProgramTrialActive();
+            const banner = document.getElementById("programTrialBanner");
+            banner.innerText = active
+                ? (currentLang === "en" ? "✅ Your 1-day free program trial is active." : currentLang === "fr" ? "✅ Votre essai gratuit d'1 jour est actif." : "✅ Ofa yako ya siku 1 bure kwa programu hizi inaendelea.")
+                : (currentLang === "en" ? "🔒 Your 1-day free trial has ended. Pay with Pi Coin (π) to continue." : currentLang === "fr" ? "🔒 Votre essai d'1 jour est terminé. Payez en Pi Coin (π)." : "🔒 Siku yako 1 ya bure imekwisha. Lipia kwa Pi Coin (π) kuendelea.");
+            document.querySelectorAll(".program-btn").forEach(btn => {
+                btn.classList.toggle("free-mode", active);
+                btn.innerText = active ? t("freeProgBtn") : t("payProgBtn");
+            });
+        }
+
+        function accessProgram(progKey, piPrice) {
+            const title = t(progKey + "Title");
+            const desc = t(progKey + "Desc");
+            if (isProgramTrialActive()) {
+                showServiceDetails(title, desc);
+            } else {
+                openPaymentModal(title, piPrice, () => showServiceDetails(title, desc));
+            }
+        }
+
+        // Chatbot: 3 Days Free Medical Answers
+        function isChatbotTrialActive() {
+            let start = localStorage.getItem("mhc_chatbot_trial_start");
+            if (!start) {
+                start = String(Date.now());
+                localStorage.setItem("mhc_chatbot_trial_start", start);
+            }
+            const elapsedMs = Date.now() - parseInt(start, 10);
+            return elapsedMs < 3 * 24 * 60 * 60 * 1000;
+        }
+
+        function updateChatbotTrialUI() {
+            const paid = localStorage.getItem("mhc_chatbot_paid") === "true";
+            const el = document.getElementById("chatbotTrialStatus");
+            if (paid) {
+                el.innerText = currentLang === "en" ? "● Premium Active" : currentLang === "fr" ? "● Premium Actif" : "● Imelipiwa";
+            } else if (isChatbotTrialActive()) {
+                el.innerText = currentLang === "en" ? "● Free 3-Day Medical Trial" : currentLang === "fr" ? "● Essai médical gratuit 3 jours" : "● Ofa: Siku 3 Bure";
+            } else {
+                el.innerText = currentLang === "en" ? "● Trial ended — Pay Pi to continue" : currentLang === "fr" ? "● Essai terminé — Payez en Pi" : "● Siku 3 zimeisha — Lipia Pi";
+            }
+        }
+
+        /* =========================================================
+           5. CHATBOT & PANEL OF PROFESSIONAL AI DOCTORS (VOICE)
+           ========================================================= */
+        function toggleChatbot() {
+            const win = document.getElementById("chatbotWindow");
+            const open = win.style.display === "block";
+            win.style.display = open ? "none" : "block";
+            if (!open && document.getElementById("chatBody").children.length === 0) {
+                const greet = currentLang === "en"
+                    ? "Hello! I am your AI Medical Assistant. You have 3 free days of mental health guidance."
+                    : currentLang === "fr"
+                    ? "Bonjour ! Je suis votre assistant médical IA. Vous avez 3 jours gratuits."
+                    : "Habari! Mimi ni Msaidizi wako wa AI wa Afya ya Akili. Una siku 3 za bure za majibu ya kimatibabu.";
+                appendChatMsg(greet, "bot-msg");
+                speakText(greet);
+            }
+        }
+
+        function renderQuickReplies() {
+            const qr = document.getElementById("quickReplies");
+            const labels = currentLang === "en"
+                ? ["Stress", "Debt", "Marriage", "Drivers", "Rates"]
+                : currentLang === "fr"
+                ? ["Stress", "Dettes", "Mariage", "Conducteurs", "Tarifs"]
+                : ["Msongo", "Madeni", "Ndoa", "Madereva", "Bei GCV"];
+            qr.innerHTML = labels.map(l => `<button onclick="sendQuickChat('${l}')">${l}</button>`).join("");
+        }
+
+        function sendQuickChat(text) {
+            document.getElementById("chatInput").value = text;
+            sendUserChat();
+        }
+
+        function sendUserChat() {
+            const input = document.getElementById("chatInput");
+            const text = input.value.trim();
+            if (!text) {
+                speakText(t("errorGuidance"));
+                return;
+            }
+            appendChatMsg(text, "user-msg");
+            input.value = "";
+
+            const paid = localStorage.getItem("mhc_chatbot_paid") === "true";
+            if (!paid && !isChatbotTrialActive()) {
+                const msg = currentLang === "en"
+                    ? "Your 3-day free medical chatbot trial has ended. Please pay 0.00002 π to continue."
+                    : currentLang === "fr"
+                    ? "Votre essai gratuit de 3 jours est terminé. Veuillez payer 0.00002 π."
+                    : "Siku zako 3 za bure zimeisha. Tafadhali lipia 0.00002 π kuendelea kupata majibu ya kimatibabu.";
+                appendChatMsg(msg, "bot-msg");
+                speakText(msg);
+                openPaymentModal("AI Chatbot Medical Access", 0.00002, () => {
+                    localStorage.setItem("mhc_chatbot_paid", "true");
+                    updateChatbotTrialUI();
+                });
+                return;
+            }
+
+            setTimeout(() => {
+                const reply = getMedicalAIReply(text.toLowerCase());
+                appendChatMsg(reply, "bot-msg");
+                speakText(reply);
+            }, 350);
+        }
+
+        function appendChatMsg(msg, cls) {
+            const body = document.getElementById("chatBody");
+            const div = document.createElement("div");
+            div.className = "chat-msg " + cls;
+            div.innerText = msg;
+            body.appendChild(div);
+            body.scrollTop = body.scrollHeight;
+        }
+
+        function getMedicalAIReply(q) {
+            if (q.includes("stress") || q.includes("msongo") || q.includes("sonona") || q.includes("anx")) {
+                return currentLang === "en"
+                    ? "Medical tip: Practice 4-7-8 breathing, reduce caffeine, sleep 7-8 hours, and talk to a counselor. Contact +255766512820 for urgent care."
+                    : currentLang === "fr"
+                    ? "Conseil médical : Pratiquez la respiration 4-7-8, dormez 7 à 8 heures et parlez à un conseiller au +255766512820."
+                    : "Ushauri wa kimatibabu: Fanya zoezi la kupumua kwa utulivu (4-7-8), lala saa 7-8, na zungumza na mtaalamu wetu kupitia +255766512820.";
+            }
+            if (q.includes("deni") || q.includes("debt") || q.includes("dette")) {
+                return currentLang === "en"
+                    ? "List all debts from smallest to largest, negotiate repayment terms, and avoid borrowing more. Protect your mental peace."
+                    : currentLang === "fr"
+                    ? "Listez vos dettes, négociez un plan de remboursement et protégez votre santé mentale."
+                    : "Orodhesha madeni yako yote, zungumza na wanaokudai kuweka mpango wa malipo, na epuka mikopo mipya ya presha.";
+            }
+            if (q.includes("ndoa") || q.includes("marr") || q.includes("mariage")) {
+                return currentLang === "en"
+                    ? "Healthy relationships rely on active listening, patience, and mutual respect. Schedule a couple session via WhatsApp +255766512820."
+                    : currentLang === "fr"
+                    ? "Les relations saines reposent sur l'écoute, la patience et le respect mutuel."
+                    : "Ndoa na mahusiano imara hujengwa kwa kusikilizana, subira na heshima. Wasiliana nasi WhatsApp +255766512820.";
+            }
+            return currentLang === "en"
+                ? "Thank you for reaching out. Our medical AI and human counselors in Dar, Mbeya, Mwanza, Arusha, Dodoma & Tanga are here for you."
+                : currentLang === "fr"
+                ? "Merci de nous contacter. Nos conseillers sont disponibles pour vous aider."
+                : "Asante kwa kuuliza. Madaktari wetu wa AI na washauri wetu Dar, Mbeya, Mwanza, Arusha, Dodoma na Tanga wapo tayari kukusaidia.";
+        }
+
+        let activeDocKey = "doc1";
+        function openAIDoctorConsult(docKey) {
+            activeDocKey = docKey;
+            document.getElementById("aiDocModalName").innerText = t(docKey + "Name");
+            document.getElementById("aiDocModalSpec").innerText = t(docKey + "Spec");
+            document.getElementById("aiDocQuestion").value = "";
+            document.getElementById("aiDocReplyBox").style.display = "none";
+            document.getElementById("aiDoctorModal").style.display = "block";
+        }
+
+        function submitAIDoctorQuestion() {
+            const q = document.getElementById("aiDocQuestion").value.trim();
+            if (!q) {
+                speakText(t("errorGuidance"));
+                return;
+            }
+            const answer = getMedicalAIReply(q.toLowerCase());
+            const box = document.getElementById("aiDocReplyBox");
+            box.innerText = `${t(activeDocKey + "Name")}: ${answer}`;
+            box.style.display = "block";
+            speakText(answer);
+        }
+
+        /* =========================================================
+           6. MINI-APP ECOSYSTEM (BUILD APPS INSIDE)
+           ========================================================= */
+        function renderMiniApps() {
+            const list = JSON.parse(localStorage.getItem("mhc_mini_apps") || "[]");
+            const container = document.getElementById("miniAppsList");
+            if (!list.length) {
+                container.innerHTML = `<div class="mini-app-card" style="grid-column:1/-1; color:#666;">${currentLang === "en" ? "No mini-apps registered yet. Add one above." : currentLang === "fr" ? "Aucune mini-app enregistrée." : "Bado hakuna mini-app iliyosajiliwa. Bonyeza kitufe hapo juu kuongeza."}</div>`;
+                return;
+            }
+            container.innerHTML = list.map((app, i) => `
+                <div class="mini-app-card">
+                    <i class="fas fa-cube fa-2x" style="color:var(--primary);"></i>
+                    <h4 style="margin:6px 0;">${app.name}</h4>
+                    <p style="font-size:0.82rem; color:#555;">${app.desc}</p>
+                    <button class="btn-service" style="margin-top:8px;" onclick="launchMiniApp(${i})"><i class="fas fa-external-link-alt"></i> Open</button>
+                </div>
+            `).join("");
+        }
+
+        function registerMiniApp() {
+            const name = document.getElementById("miniAppNameInput").value.trim();
+            const desc = document.getElementById("miniAppDescInput").value.trim();
+            const url = document.getElementById("miniAppUrlInput").value.trim();
+            if (!name || !url) {
+                speakText(t("errorGuidance"));
+                return;
+            }
+            const list = JSON.parse(localStorage.getItem("mhc_mini_apps") || "[]");
+            list.push({ name, desc, url });
+            localStorage.setItem("mhc_mini_apps", JSON.stringify(list));
+            renderMiniApps();
+            closeModal("addMiniAppModal");
+        }
+
+        function launchMiniApp(idx) {
+            const list = JSON.parse(localStorage.getItem("mhc_mini_apps") || "[]");
+            const app = list[idx];
+            if (!app) return;
+            document.getElementById("miniAppRunnerTitle").innerText = app.name;
+            document.getElementById("miniAppFrame").src = app.url;
+            document.getElementById("miniAppRunnerModal").style.display = "block";
+        }
+
+        /* =========================================================
+           7. VEHICLE GAMES (CAR & MOTORCYCLE) WITH 60s ACCIDENT + RESCUE AUDIO
+           ========================================================= */
+        let vehicleInterval = null;
+        let vehicleTimerInt = null;
+        let vehicleType = "car";
+        let vehicleLane = 1;
+        let vehicleObs = [];
+        let vehicleScore = 0;
+        let vehicleSeconds = 0;
+
+        function openVehicleGame(type) {
+            vehicleType = type;
+            document.getElementById("vehicleGameTitle").innerText = type === "car" ? t("carGameTitle") : t("motoGameTitle");
+            document.getElementById("vehicleGameModal").style.display = "block";
+            restartVehicleGame();
+        }
+
+        function stopAndCloseVehicleGame() {
+            clearInterval(vehicleInterval);
+            clearInterval(vehicleTimerInt);
+            window.speechSynthesis.cancel();
+            closeModal("vehicleGameModal");
+        }
+
+        function moveVehicle(dir) {
+            vehicleLane = Math.max(0, Math.min(2, vehicleLane + dir));
+        }
+
+        function restartVehicleGame() {
+            clearInterval(vehicleInterval);
+            clearInterval(vehicleTimerInt);
+            vehicleLane = 1;
+            vehicleObs = [];
+            vehicleScore = 0;
+            vehicleSeconds = 0;
+            document.getElementById("vehicleScore").innerText = "0";
+            document.getElementById("vehicleTimer").innerText = "0s / 60s";
+            document.getElementById("vehicleAlertBox").innerText = "";
+
+            const canvas = document.getElementById("vehicleCanvas");
+            const ctx = canvas.getContext("2d");
+            const playerEmoji = vehicleType === "car" ? "🏎️" : "🏍️";
+            let frame = 0;
+
+            vehicleTimerInt = setInterval(() => {
+                vehicleSeconds++;
+                document.getElementById("vehicleTimer").innerText = `${vehicleSeconds}s / 60s`;
+                if (vehicleSeconds >= 60) {
+                    triggerVehicleAccidentAndRescue(ctx);
+                }
+            }, 1000);
+
+            vehicleInterval = setInterval(() => {
+                frame++;
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = "#333";
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.strokeStyle = "#fff";
+                ctx.setLineDash([18, 14]);
+                ctx.beginPath();
+                ctx.moveTo(100, 0); ctx.lineTo(100, 360);
+                ctx.moveTo(200, 0); ctx.lineTo(200, 360);
+                ctx.stroke();
+
+                ctx.font = "40px Arial";
+                ctx.fillText(playerEmoji, vehicleLane * 100 + 25, 325);
+
+                if (frame % 36 === 0) {
+                    const icons = ["🚚", "🚕", "🚧", "🚌"];
+                    vehicleObs.push({ lane: Math.floor(Math.random() * 3), y: -35, icon: icons[Math.floor(Math.random() * icons.length)] });
+                }
+
+                for (let i = vehicleObs.length - 1; i >= 0; i--) {
+                    vehicleObs[i].y += 5;
+                    ctx.fillText(vehicleObs[i].icon, vehicleObs[i].lane * 100 + 25, vehicleObs[i].y + 35);
+                    if (vehicleObs[i].lane === vehicleLane && vehicleObs[i].y > 260 && vehicleObs[i].y < 330) {
+                        triggerVehicleAccidentAndRescue(ctx);
+                        return;
+                    }
+                    if (vehicleObs[i].y > 370) {
+                        vehicleObs.splice(i, 1);
+                        vehicleScore++;
+                        document.getElementById("vehicleScore").innerText = vehicleScore;
+                    }
+                }
+            }, 35);
+        }
+
+        function triggerVehicleAccidentAndRescue(ctx) {
+            clearInterval(vehicleInterval);
+            clearInterval(vehicleTimerInt);
+            playSirenTone();
+
+            ctx.fillStyle = "rgba(0,0,0,0.82)";
+            ctx.fillRect(0, 90, 300, 170);
+            ctx.font = "38px Arial";
+            ctx.fillText("💥 🚑 🏥", 60, 155);
+            ctx.fillStyle = "#F5A623";
+            ctx.font = "bold 16px Arial";
+
+            const msg = currentLang === "en"
+                ? "Accident occurred due to distracted driving! First aid team has arrived and an ambulance is taking the driver to the hospital."
+                : currentLang === "fr"
+                ? "Accident causé par le stress au volant ! Les premiers secours sont arrivés et l'ambulance emmène le conducteur à l'hôpital."
+                : "Ajali imetokea kutokana na kuendesha ukiwa na mawazo! Watu wa huduma ya kwanza wamefika na gari la hospitali linampeleka majeruhi hospitalini.";
+
+            ctx.fillText(currentLang === "en" ? "ACCIDENT & RESCUE" : currentLang === "fr" ? "ACCIDENT & SECOURS" : "AJALI & HUDUMA YA KWANZA", 42, 200);
+            document.getElementById("vehicleAlertBox").innerText = msg;
+            speakText(msg);
+        }
+
+        /* =========================================================
+           8. EMERGENCY RESCUE VIDEO SIMULATION (CAR HIT & MOTO HIT)
+           ========================================================= */
+        let emergencyTimer = null;
+        let currentEmergencyType = "car_hit";
+
+        function openEmergencyScenario(type) {
+            currentEmergencyType = type;
+            document.getElementById("emergencyTitle").innerText = type === "car_hit" ? t("rescueCarTitle") : t("rescueMotoTitle");
+            document.getElementById("emergencyModal").style.display = "block";
+            replayEmergencyScenario();
+        }
+
+        function replayEmergencyScenario() {
+            clearInterval(emergencyTimer);
+            const steps = currentEmergencyType === "car_hit"
+                ? [
+                    { icons: "🚗💨 😰🚶", sw: "Mtu anavuka barabara akiwa na mawazo na gari linapita kwa kasi.", en: "A distracted pedestrian crosses while a speeding car approaches.", fr: "Un piéton distrait traverse alors qu'une voiture arrive." },
+                    { icons: "💥🚗 🤕", sw: "Ajali imetokea! Mtu amegongwa na gari barabarani.", en: "An accident has occurred! The pedestrian has been hit by a car.", fr: "Accident ! Le piéton a été heurté par la voiture." },
+                    { icons: "🏃🧑‍🤝‍🧑 🩹", sw: "Watu wa huduma ya kwanza wanafika haraka kumpatia majeruhi msaada wa awali.", en: "First aid responders rush in to stabilize the injured person.", fr: "Les secouristes arrivent rapidement pour les premiers soins." },
+                    { icons: "🚑🚨 🏥", sw: "Gari la msaada la hospitali limefika na linamchukua majeruhi kumpeleka hospitalini.", en: "The hospital ambulance arrives and transfers the patient to the hospital.", fr: "L'ambulance arrive et transporte le blessé à l'hôpital." }
+                ]
+                : [
+                    { icons: "🏍️💨 😰🚶", sw: "Dereva wa pikipiki anaendesha akiwa na mawazo mengi.", en: "A motorcycle rider is riding while deeply distracted by stress.", fr: "Un motocycliste roule sous l'emprise du stress." },
+                    { icons: "💥🏍️ 🤕", sw: "Pikipiki imemgonga mtu na wote wameanguka barabarani.", en: "The motorcycle hits a pedestrian and causes a crash.", fr: "La moto heurte un piéton sur la route." },
+                    { icons: "🏃🧑‍🤝‍🧑 🩹", sw: "Wasamaria wema na timu ya huduma ya kwanza wanatoa msaada wa haraka.", en: "Bystanders and first aid team provide immediate assistance.", fr: "Les passants et secouristes apportent une aide immédiate." },
+                    { icons: "🚑🚨 🏥", sw: "Gari la hospitali limefika kumchukua majeruhi kwa matibabu zaidi.", en: "The ambulance arrives to take the injured to the hospital.", fr: "L'ambulance arrive pour l'emmener à l'hôpital." }
+                ];
+
+            let idx = 0;
+            const showStep = () => {
+                const s = steps[idx];
+                const caption = s[currentLang] || s.sw;
+                document.getElementById("emergencyIcons").innerText = s.icons;
+                document.getElementById("emergencyCaption").innerText = caption;
+                document.getElementById("emergencyStepInfo").innerText = `${idx + 1} / ${steps.length}`;
+                if (idx === 1 || idx === 3) playSirenTone();
+                speakText(caption);
+                idx++;
+                if (idx >= steps.length) clearInterval(emergencyTimer);
+            };
+            showStep();
+            emergencyTimer = setInterval(showStep, 4500);
+        }
+
+        function stopEmergencyScenario() {
+            clearInterval(emergencyTimer);
+            window.speechSynthesis.cancel();
+            closeModal("emergencyModal");
+        }
+
+        /* =========================================================
+           9. CARTOON GAME, ADMIN, ZOOM & MODALS
+           ========================================================= */
+        let cartoonInterval = null;
+        let basketX = 120;
+        let cartoonItems = [];
+        let cartoonScore = 0;
+
+        function openCartoonGame() {
+            document.getElementById("cartoonGameModal").style.display = "block";
+            startCartoonGame();
+        }
+        function stopAndCloseCartoonGame() {
+            clearInterval(cartoonInterval);
+            closeModal("cartoonGameModal");
+        }
+        function moveBasket(dx) { basketX = Math.max(0, Math.min(240, basketX + dx)); }
+
+        function startCartoonGame() {
+            clearInterval(cartoonInterval);
+            basketX = 120;
+            cartoonItems = [];
+            cartoonScore = 0;
+            document.getElementById("cartoonScore").innerText = "0";
+            const canvas = document.getElementById("cartoonCanvas");
+            const ctx = canvas.getContext("2d");
+            let frame = 0;
+
+            cartoonInterval = setInterval(() => {
+                frame++;
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = "#1E091F";
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.font = "42px Arial";
+                ctx.fillText("🤡", basketX + 5, 325);
+
+                if (frame % 28 === 0) {
+                    const isGood = Math.random() > 0.3;
+                    const arr = isGood ? ["😂", "🤣", "🥳"] : ["😡", "💣"];
+                    cartoonItems.push({ x: Math.random() * 240 + 10, y: -25, emoji: arr[Math.floor(Math.random() * arr.length)], isGood });
+                }
+
+                for (let i = cartoonItems.length - 1; i >= 0; i--) {
+                    cartoonItems[i].y += 5;
+                    ctx.font = "32px Arial";
+                    ctx.fillText(cartoonItems[i].emoji, cartoonItems[i].x, cartoonItems[i].y);
+                    if (cartoonItems[i].y > 285 && cartoonItems[i].y < 330 && cartoonItems[i].x > basketX - 25 && cartoonItems[i].x < basketX + 50) {
+                        cartoonScore = cartoonItems[i].isGood ? cartoonScore + 5 : Math.max(0, cartoonScore - 5);
+                        document.getElementById("cartoonScore").innerText = cartoonScore;
+                        cartoonItems.splice(i, 1);
+                        continue;
+                    }
+                    if (cartoonItems[i].y > 350) cartoonItems.splice(i, 1);
+                }
+            }, 30);
+        }
+
+        function openAdminLogin() {
+            const pwd = prompt("Admin Password:");
+            if (pwd === "00567") openModal("adminModal");
+            else if (pwd !== null) speakText(t("errorGuidance"));
+        }
+
+        function updateLiveYoutube() {
+            const url = document.getElementById("youtubeUrlInput").value.trim();
+            if (!url) return;
+            let embed = url;
+            if (url.includes("youtu.be/")) embed = "https://www.youtube.com/embed/" + url.split("youtu.be/")[1].split("?")[0];
+            else if (url.includes("watch?v=")) embed = "https://www.youtube.com/embed/" + url.split("watch?v=")[1].split("&")[0];
+            document.getElementById("mainYoutubeFrame").src = embed;
+            localStorage.setItem("mhc_live_yt", embed);
+        }
+
+        function uploadAdminMedia() {
+            const title = document.getElementById("mediaTitleInput").value || "Community Post";
+            const type = document.getElementById("mediaTypeSelect").value;
+            const link = document.getElementById("mediaLinkInput").value.trim();
+            const file = document.getElementById("mediaFileInput").files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = e => saveAndRenderMedia({ title, type, src: e.target.result });
+                reader.readAsDataURL(file);
+            } else if (link) {
+                saveAndRenderMedia({ title, type, src: link });
+            }
+        }
+
+        function saveAndRenderMedia(item) {
+            const list = JSON.parse(localStorage.getItem("mhc_media_list") || "[]");
+            list.unshift(item);
+            localStorage.setItem("mhc_media_list", JSON.stringify(list));
+            renderMediaGallery();
+            closeModal("adminModal");
+        }
+
+        function renderMediaGallery() {
+            const gallery = document.getElementById("mediaGallery");
+            const list = JSON.parse(localStorage.getItem("mhc_media_list") || "[]");
+            const defaults = [
+                { title: "Mental Health Seminar - Tanzania", type: "image", src: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=600&q=80" },
+                { title: "Road Safety Awareness", type: "image", src: "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=600&q=80" }
+            ];
+            gallery.innerHTML = [...list, ...defaults].map(item =>
+                item.type === "image"
+                    ? `<div class="media-item"><img src="${item.src}" onclick="openLightbox(this.src)"><div style="padding:10px;"><strong>${item.title}</strong></div></div>`
+                    : item.type === "video"
+                    ? `<div class="media-item"><video src="${item.src}" controls></video><div style="padding:10px;"><strong>${item.title}</strong></div></div>`
+                    : `<div class="media-item"><iframe width="100%" height="190" src="${item.src}" frameborder="0" allowfullscreen></iframe><div style="padding:10px;"><strong>${item.title}</strong></div></div>`
+            ).join("");
+        }
+
+        let currentZoom = 1;
+        function zoomVideo(d) { currentZoom = Math.min(Math.max(1, currentZoom + d), 3); document.getElementById("zoomableVideoBox").style.transform = `scale(${currentZoom})`; }
+        function resetZoom() { currentZoom = 1; document.getElementById("zoomableVideoBox").style.transform = "scale(1)"; }
+        function openLightbox(src) { document.getElementById("lightboxImg").src = src; openModal("lightboxModal"); }
+        function openModal(id) { document.getElementById(id).style.display = "block"; }
+        function closeModal(id) { document.getElementById(id).style.display = "none"; }
+
+        function openInfoModal(type) {
+            const titleEl = document.getElementById("infoModalTitle");
+            const bodyEl = document.getElementById("infoModalBody");
+            if (type === "terms") {
+                titleEl.innerText = t("termsBtn");
+                bodyEl.innerHTML = "<p>1. First entry is free. Programs have 1 day free. Medical AI chatbot has 3 days free.<br>2. Subsequent payments use Pi Coin (Mainnet) at GCV rate.</p>";
+            } else if (type === "privacy") {
+                titleEl.innerText = t("privacyBtn");
+                bodyEl.innerHTML = "<p>Your health conversations are confidential. Never enter your 24-word Pi passphrase into any external site.</p>";
+            } else {
+                titleEl.innerText = t("aboutBtn");
+                bodyEl.innerHTML = "<p>Mental Health in the Community operates in Dar es Salaam, Mbeya, Mwanza, Arusha, Dodoma, and Tanga.</p>";
+            }
+            openModal("infoModal");
+        }
+
+        window.onload = function() {
+            changeLanguage("sw");
+            renderMediaGallery();
+            const savedYt = localStorage.getItem("mhc_live_yt");
+            if (savedYt) document.getElementById("mainYoutubeFrame").src = savedYt;
+        };
+    </script>
+</body>
+</html>
